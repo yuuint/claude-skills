@@ -1,0 +1,42 @@
+# === 機密情報 / Secrets — 絶対にコミットしない ===
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+*.keystore
+*.jks
+credentials
+credentials.*
+secrets.*
+*_secret*
+*_token*
+id_rsa*
+id_ed25519*
+.netrc
+.npmrc
+.pypirc
+gcloud-*.json
+service-account*.json
+
+# === ローカル設定 / Local settings ===
+.claude/settings.local.json
+.claude/local/
+CLAUDE.local.md
+
+# === OS / エディタ ===
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~
+
+# === 作業用 / Scratch ===
+tmp/
+scratch/
+node_modules/
+__pycache__/
+*.log
