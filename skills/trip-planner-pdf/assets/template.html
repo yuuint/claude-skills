@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>旅行計画書</title>
+<link rel="stylesheet" href="proposal.css">
+</head>
+<body>
+<div class="sheet">
+
+<!-- ============================ 表紙 ============================ -->
+<section class="cover">
+  <div class="eyebrow">Travel Itinerary &amp; Budget Plan</div>
+  <h1>X市 &amp; Y島</h1>
+  <div class="subtitle">3泊4日 ／ X City &amp; Y Island</div>
+  <div class="period">2026年○月○日（土） — ○月○日（火）</div>
+
+  <!-- 画像がある場合のみ。無ければブロックごと削除する -->
+  <div class="cover-photos">
+    <figure><img src="images/photo1.jpg" alt=""><figcaption>○○ / Y島</figcaption></figure>
+    <figure><img src="images/photo2.jpg" alt=""><figcaption>△△ / Y島</figcaption></figure>
+    <figure><img src="images/photo3.jpg" alt=""><figcaption>□□ / X市</figcaption></figure>
+  </div>
+
+  <div class="badge-row">
+    <span class="item">✈ 神戸・伊丹・福岡 発着</span>
+    <span class="item">🏝 X市 2泊 ＋ Y島 1泊</span>
+    <span class="item">🚗 Y島はレンタカー</span>
+    <span class="item">💰 概算総額 約 ○○万円（3名合計）</span>
+  </div>
+
+  <div class="meta">
+    参加者：Aさん（大阪）／Bさん（大阪）／Cさん（福岡） 計3名<br>
+    作成：2026年○月○日 ／ Rev.1 ／ 本書は確定情報と見込情報を区別して記載しています
+  </div>
+
+  <div class="credit">
+    <!-- 画像・地図を使った場合はライセンス表記を必ず残す -->
+    Photos: ○○ © 撮影者名 (CC BY 2.0) via Wikimedia Commons
+  </div>
+</section>
+
+<!-- ========================= 1. サマリー ========================= -->
+<section class="chapter">
+  <h2>1. 旅程サマリー<span class="en">OVERVIEW</span></h2>
+
+  <div class="two-col">
+    <div>
+      <h3>基本情報</h3>
+      <table class="kv">
+        <tr><th>期間</th><td>2026/○/○(土)〜○/○(火) 3泊4日</td></tr>
+        <tr><th>行先</th><td>X市・Y島</td></tr>
+        <tr><th>参加者</th><td>Aさん（大阪）／Bさん（大阪）／Cさん（福岡）</td></tr>
+        <tr><th>移動</th><td>飛行機／鉄道・路線バス／レンタカー</td></tr>
+        <tr><th>宿泊</th><td>○/24 X市・○/25 Y島・○/26 X市（未予約）</td></tr>
+        <tr><th>運転</th><td>Aさん（Bさんは免許なし／Cさんは要確認）</td></tr>
+      </table>
+    </div>
+    <div>
+      <h3>この時期の○○</h3>
+      <p>平均気温は最高 27℃前後／最低 23℃前後。水温は 26〜27℃。
+         日差しが強いため日焼け対策が必須。台風シーズンの終盤にあたるため、
+         欠航時の代替案を事前に共有しておくこと。</p>
+    </div>
+  </div>
+
+  <h3>この日ならでは</h3>
+  <div class="cards">
+    <div class="card">
+      <div class="title">🌕 満月</div>
+      月齢14.5。星は見えにくいが、月明かりのビーチ散歩は満月期だけの体験。
+    </div>
+    <div class="card">
+      <div class="title">🏯 公開前の○○</div>
+      復元完成直後・一般公開前という一度きりの状態。外観のみ望める見込み。
+    </div>
+    <div class="card">
+      <div class="title">🌊 まだ泳げる</div>
+      水温 26〜27℃。多くのビーチが月末で遊泳期間終了のため今回がギリギリ。
+    </div>
+  </div>
+</section>
+
+<!-- ======================== 2. 日別工程表 ======================== -->
+<section class="chapter page-break">
+  <h2>2. 日別工程表<span class="en">DAY-BY-DAY ITINERARY</span></h2>
+
+  <div class="legend">
+    <span><span class="st st-fixed">確定</span> 予約済み・時刻が動かない項目</span>
+    <span><span class="st st-todo">未手配</span> これから予約・決定が必要</span>
+    <span><span class="st st-idea">提案</span> 動線から組んだ案（差し替え自由）</span>
+    <span>時刻はすべて現地時間</span>
+  </div>
+
+  <div class="day">
+    <div class="day-head">
+      <span class="no">DAY 1 ｜ ○月○日（土）</span>
+      <span class="route">大阪・福岡 → X市</span>
+    </div>
+    <div class="stay">宿泊：○○ホテル（3名） <span class="st st-fixed">確定</span></div>
+    <table class="itinerary">
+      <thead><tr><th>時刻</th><th>区分</th><th>予定</th><th>詳細</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>13:50</td><td><span class="st st-fixed">確定</span></td>
+          <td>✈ 神戸 → X市 ○○便</td><td>A・B。所要2時間10分</td>
+        </tr>
+        <tr>
+          <td>未定</td><td><span class="st st-todo">未手配</span></td>
+          <td>✈ 福岡 → X市（C）</td><td>便が決まり次第この行を確定させる → TODO-01</td>
+        </tr>
+        <tr>
+          <td>18:00</td><td><span class="st st-idea">提案</span></td>
+          <td>🍶 市場〜繁華街を散策</td><td>土曜夜は賑やか</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="callout warn">
+    <span class="label">⚠️ 天候・欠航時のバックアップ</span>
+    離島便は本島便より欠航しやすいため、○/26 の宿は当日キャンセル可の条件で予約する。
+    足止め時の代替ホテルを1つ控えておくこと。
+  </div>
+</section>
+
+<div class="doc-footer">
+  <span>X市・Y島 旅行計画書 Rev.1</span>
+  <span>作成：2026年○月○日 ／ 金額はすべて税込・円</span>
+</div>
+
+</div>
+</body>
+</html>

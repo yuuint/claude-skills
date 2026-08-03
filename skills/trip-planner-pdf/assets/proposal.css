@@ -1,0 +1,212 @@
+/* ==========================================================================
+   旅行計画書 提案書スタイル（A4 印刷用）
+   Chrome のヘッドレス印刷で PDF 化することを前提にしたスタイルシート。
+   使い方は references/components.md を参照。
+   ========================================================================== */
+
+@page {
+  size: A4;
+  margin: 14mm 12mm;
+}
+
+:root {
+  --ink:        #1a2330;  /* 本文 */
+  --ink-soft:   #55616f;  /* 補足 */
+  --ink-faint:  #8b95a1;  /* 注釈 */
+  --line:       #d8dee6;
+  --line-soft:  #eaeef3;
+  --paper-alt:  #f6f8fa;
+
+  --accent:     #0f4c81;  /* 見出し・表ヘッダ */
+  --accent-sub: #2e7d9a;
+
+  --fixed:      #1565c0;  /* 確定 */
+  --todo:       #c62828;  /* 未手配 */
+  --idea:       #2e7d32;  /* 提案 */
+  --warn-bg:    #fff8e1;
+  --warn-line:  #f0b429;
+  --note-bg:    #eef4fa;
+  --note-line:  var(--accent);
+}
+
+/* 背景色・罫線を印刷時にも保持する（これが無いと表ヘッダが白く飛ぶ） */
+* { -webkit-print-color-adjust: exact; print-color-adjust: exact; box-sizing: border-box; }
+
+body {
+  font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP",
+               "Yu Gothic", "Meiryo", sans-serif;
+  font-size: 9.5pt;
+  line-height: 1.65;
+  color: var(--ink);
+  margin: 0;
+  font-feature-settings: "palt" 1;   /* 日本語の字詰め */
+}
+
+/* --- 表紙 ---------------------------------------------------------------- */
+
+.cover { page-break-after: always; padding-top: 8mm; }
+
+.cover .eyebrow {
+  font-size: 8pt; letter-spacing: .22em; color: var(--accent-sub);
+  text-transform: uppercase; margin-bottom: 6mm;
+}
+.cover h1 {
+  font-size: 30pt; line-height: 1.25; margin: 0 0 2mm; color: var(--accent);
+  letter-spacing: .02em;
+}
+.cover .subtitle { font-size: 13pt; color: var(--ink-soft); margin: 0 0 8mm; }
+.cover .period   { font-size: 12pt; font-weight: 600; margin: 0 0 6mm; }
+
+.cover-photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; margin: 6mm 0; }
+.cover-photos figure { margin: 0; }
+.cover-photos img { width: 100%; height: 42mm; object-fit: cover; border-radius: 2px; display: block; }
+.cover-photos figcaption { font-size: 7.5pt; color: var(--ink-faint); margin-top: 1.5mm; }
+
+.badge-row { display: flex; flex-wrap: wrap; gap: 2mm 4mm; margin: 6mm 0; }
+.badge-row .item {
+  font-size: 9pt; background: var(--paper-alt); border: 1px solid var(--line);
+  border-radius: 3px; padding: 1.5mm 3mm;
+}
+
+.cover .meta { margin-top: 8mm; font-size: 8.5pt; color: var(--ink-soft); }
+.cover .credit { margin-top: 4mm; font-size: 7pt; color: var(--ink-faint); line-height: 1.5; }
+
+/* --- 章・見出し ----------------------------------------------------------- */
+
+/* 章の先頭で改ページしたい場合は <section class="chapter page-break"> */
+.page-break { page-break-before: always; }
+
+h2 {
+  font-size: 14pt; color: var(--accent); margin: 0 0 4mm;
+  padding-bottom: 1.5mm; border-bottom: 2px solid var(--accent);
+  page-break-after: avoid;
+}
+h2 .en { font-size: 8pt; color: var(--ink-faint); letter-spacing: .12em; margin-left: 3mm; font-weight: 400; }
+
+h3 {
+  font-size: 11pt; margin: 6mm 0 2.5mm; color: var(--ink);
+  border-left: 3px solid var(--accent-sub); padding-left: 2.5mm;
+  page-break-after: avoid;
+}
+h4 { font-size: 9.5pt; margin: 4mm 0 1.5mm; color: var(--ink-soft); page-break-after: avoid; }
+
+p { margin: 0 0 2.5mm; }
+small, .note { font-size: 8pt; color: var(--ink-soft); }
+
+/* --- 区分バッジ ----------------------------------------------------------- */
+
+.st {
+  display: inline-block; font-size: 7.5pt; font-weight: 700; line-height: 1.4;
+  padding: .3mm 1.8mm; border-radius: 2px; white-space: nowrap; vertical-align: .3mm;
+}
+.st-fixed { background: #e3f0fb; color: var(--fixed); border: 1px solid #b9d8f4; }
+.st-todo  { background: #fdeaea; color: var(--todo);  border: 1px solid #f3c2c2; }
+.st-idea  { background: #e8f4e9; color: var(--idea);  border: 1px solid #bfdcc1; }
+
+.legend { display: flex; gap: 5mm; flex-wrap: wrap; font-size: 8pt; color: var(--ink-soft);
+          background: var(--paper-alt); border: 1px solid var(--line-soft);
+          padding: 2mm 3mm; border-radius: 3px; margin-bottom: 4mm; }
+
+/* --- 表 ------------------------------------------------------------------- */
+
+table { width: 100%; border-collapse: collapse; margin: 0 0 4mm; font-size: 8.5pt; }
+thead { display: table-header-group; }            /* ページをまたぐ表でヘッダを繰り返す */
+tr { page-break-inside: avoid; }
+th {
+  background: var(--accent); color: #fff; font-weight: 600; text-align: left;
+  padding: 1.6mm 2mm; border: 1px solid var(--accent);
+}
+td { padding: 1.5mm 2mm; border: 1px solid var(--line); vertical-align: top; }
+tbody tr:nth-child(even) td { background: var(--paper-alt); }
+
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.total td { font-weight: 700; background: #e9eef4 !important; border-top: 2px solid var(--accent); }
+.sub   td { font-weight: 600; background: #f0f3f7 !important; }
+.group td { background: #dfe6ee !important; font-weight: 700; font-size: 8pt; }
+
+/* 縦2列の基本情報表 */
+.kv th { width: 26mm; background: var(--paper-alt); color: var(--ink); border: 1px solid var(--line); font-weight: 600; }
+
+/* 工程表：時刻列を固定幅に */
+.itinerary td:first-child { width: 16mm; font-weight: 600; white-space: nowrap; }
+.itinerary td:nth-child(2) { width: 15mm; }
+
+/* --- コールアウト --------------------------------------------------------- */
+
+.callout {
+  background: var(--note-bg); border-left: 3px solid var(--note-line);
+  padding: 2.5mm 3mm; margin: 0 0 4mm; font-size: 8.5pt; border-radius: 0 2px 2px 0;
+  page-break-inside: avoid;
+}
+.callout.warn { background: var(--warn-bg); border-left-color: var(--warn-line); }
+.callout.conclusion { background: #edf6ed; border-left-color: var(--idea); }
+.callout .label { font-weight: 700; display: block; margin-bottom: 1mm; }
+
+/* --- カード（この日ならでは 等） ------------------------------------------ */
+
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; margin-bottom: 4mm; }
+.cards.two { grid-template-columns: repeat(2, 1fr); }
+.card {
+  border: 1px solid var(--line); border-top: 3px solid var(--accent-sub);
+  border-radius: 2px; padding: 2.5mm 3mm; font-size: 8pt; page-break-inside: avoid;
+}
+.card .title { font-weight: 700; font-size: 9pt; margin-bottom: 1.5mm; color: var(--accent); }
+
+/* --- 2カラム -------------------------------------------------------------- */
+
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+.two-col > * { min-width: 0; }
+
+/* --- カレンダー ----------------------------------------------------------- */
+
+.calendar { font-size: 7.5pt; table-layout: fixed; }
+.calendar th { text-align: center; padding: 1.2mm; }
+.calendar td { height: 15mm; padding: 1.2mm; background: #fff !important; }
+.calendar .date { font-weight: 700; display: block; }
+.calendar .ev { display: block; font-size: 6.8pt; line-height: 1.35; color: var(--accent); }
+.calendar .deadline { color: var(--todo); font-weight: 700; }
+.calendar .trip { background: var(--note-bg) !important; }
+
+/* --- DAY ブロック --------------------------------------------------------- */
+
+.day { margin-bottom: 5mm; page-break-inside: avoid; }
+.day-head {
+  background: var(--accent); color: #fff; padding: 1.8mm 3mm; border-radius: 2px 2px 0 0;
+  display: flex; justify-content: space-between; align-items: baseline; gap: 4mm;
+}
+.day-head .no { font-weight: 700; font-size: 10pt; }
+.day-head .route { font-size: 8.5pt; opacity: .95; }
+.day .stay { font-size: 8pt; background: var(--paper-alt); border: 1px solid var(--line);
+             border-top: none; padding: 1.2mm 3mm; }
+.day table { margin-bottom: 0; }
+
+/* --- TODO ----------------------------------------------------------------- */
+
+.todo-p1 td:first-child, .todo-p2 td:first-child, .todo-p3 td:first-child { width: 7mm; text-align: center; }
+.prio { font-weight: 700; font-size: 9pt; margin: 5mm 0 2mm; }
+.prio.p1 { color: var(--todo); }
+.prio.p2 { color: #b26a00; }
+.prio.p3 { color: var(--idea); }
+
+/* --- フッター注記 --------------------------------------------------------- */
+
+.doc-footer {
+  margin-top: 8mm; padding-top: 2mm; border-top: 1px solid var(--line);
+  font-size: 7.5pt; color: var(--ink-faint); display: flex; justify-content: space-between;
+}
+
+/* --- 画像 ----------------------------------------------------------------- */
+
+figure { margin: 0 0 4mm; page-break-inside: avoid; }
+figure img { width: 100%; height: auto; border: 1px solid var(--line-soft); }
+figcaption { font-size: 7.5pt; color: var(--ink-faint); margin-top: 1mm; }
+
+/* 画面で確認するときだけ紙面の幅を再現する */
+@media screen {
+  body { background: #e9ecef; }
+  .sheet { background: #fff; width: 210mm; min-height: 297mm; margin: 8mm auto; padding: 14mm 12mm;
+           box-shadow: 0 1px 6px rgba(0,0,0,.18); }
+}
+@media print {
+  .sheet { width: auto; min-height: 0; margin: 0; padding: 0; box-shadow: none; }
+}
