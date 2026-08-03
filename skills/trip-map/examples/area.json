@@ -1,0 +1,19 @@
+{
+  "title": "エリア地図（例：小豆島）",
+  "bbox": [134.13, 34.42, 134.62, 34.58],
+  "size": [760, 380],
+  "scale_km": 10,
+  "labels": [
+    { "text": "小豆島", "lon": 134.30, "lat": 34.47, "size": 13 }
+  ],
+  "pois": [
+    { "name": "土庄港", "lon": 134.1830, "lat": 34.4880, "note": "フェリー発着", "anchor": "left" },
+    { "name": "寒霞渓", "lon": 134.2800, "lat": 34.5090, "note": "港から車約30分", "anchor": "top", "highlight": true },
+    { "name": "エンジェルロード", "lon": 134.1730, "lat": 34.4720, "note": "干潮時のみ", "anchor": "bottom" },
+    { "name": "福田港", "lon": 134.3480, "lat": 34.5330, "note": "港から車約40分", "anchor": "right" }
+  ],
+  "links": [
+    { "from": "土庄港", "to": "寒霞渓", "kind": "drive", "label": "約30分" },
+    { "from": "寒霞渓", "to": "福田港", "kind": "drive", "label": "約20分" }
+  ]
+}

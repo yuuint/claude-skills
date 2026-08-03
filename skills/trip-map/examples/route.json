@@ -1,0 +1,62 @@
+{
+  "title": "移動ルート全体図",
+  "bbox": [
+    128.0,
+    31.0,
+    142.5,
+    37.0
+  ],
+  "size": [
+    900,
+    480
+  ],
+  "graticule": 4,
+  "resolution": "50m",
+  "points": [
+    {
+      "name": "羽田空港",
+      "code": "HND",
+      "lon": 139.7811,
+      "lat": 35.5533,
+      "anchor": "right"
+    },
+    {
+      "name": "伊丹空港",
+      "code": "ITM",
+      "lon": 135.4382,
+      "lat": 34.7855,
+      "anchor": "top"
+    },
+    {
+      "name": "福岡空港",
+      "code": "FUK",
+      "lon": 130.45,
+      "lat": 33.5859,
+      "anchor": "left"
+    }
+  ],
+  "routes": [
+    {
+      "from": "ITM",
+      "to": "HND",
+      "label": "DAY1 ○○便 09:00→10:10",
+      "status": "fixed",
+      "label_dy": -6
+    },
+    {
+      "from": "FUK",
+      "to": "HND",
+      "label": "DAY1 福岡発（未手配）",
+      "status": "todo",
+      "bend": -0.1
+    },
+    {
+      "from": "HND",
+      "to": "ITM",
+      "label": "DAY4 ○○便 17:10→18:20",
+      "status": "fixed",
+      "bend": -0.12,
+      "label_dy": 24
+    }
+  ]
+}

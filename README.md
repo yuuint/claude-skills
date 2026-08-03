@@ -11,6 +11,7 @@ Claude Code / Claude アプリで使える **Agent Skills** の公開コレク�
 |---|---|---|
 | [trip-planner](skills/trip-planner/) | 旅行 | 複数人の国内旅行の計画書を Markdown 一式で作成・改訂。日別工程表（確定／未手配／提案の区分）、確定額と見込額を分けた予算、出発地の違いを考慮した割り勘精算、グルメ・アクティビティ候補、期限を逆算した TODO まで。 |
 | [trip-planner-pdf](skills/trip-planner-pdf/) | 旅行 | 上記の Markdown 一式を A4 の提案書スタイル PDF に組み上げる。印刷用 CSS とコンポーネント集つき。Chrome のヘッドレス印刷を使うため追加インストール不要。 |
+| [trip-map](skills/trip-map/) | 旅行 | 旅程に載せる地図を SVG で生成。広域ルート図（Natural Earth）、海岸線つきエリア地図（OpenStreetMap）、路線模式図の3種類。Python 標準ライブラリのみで動作。 |
 
 ## インストール
 
