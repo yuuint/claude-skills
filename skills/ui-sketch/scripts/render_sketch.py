@@ -27,6 +27,8 @@ DEVICES = {
 PAD = 14        # 画面内の左右余白
 GAP = 12        # 兄弟ノードの既定の間隔
 GUTTER = 42     # 注釈バッジを置く枠外の余白
+CONT_OUT = 40   # 「下に続く」記号（枠の下）の高さ
+CONT_IN = 36    # 「上から続く」記号（枠の上）の高さ
 
 
 def base(y, size):
@@ -914,6 +916,29 @@ def legend_height(anns, w):
     return h
 
 
+def draw_connector(svg, letter, cx, y, h, ctx, mode):
+    """画面の続きを示す記号。
+
+    mode="out" … 枠の下。枠から下向きの矢印が出て、その先にアルファベットのバッジ。
+    mode="in"  … 枠の上。アルファベットのバッジから下向きの矢印が枠へ伸びる。
+    """
+    th = ctx["th"]
+    col = th["ink"]
+    r = 9.5
+    if mode == "out":
+        svg.line(cx, y + 2, cx, y + 15, col, 1.5, cap="round")
+        svg.path(f"M{cx - 4.5:.1f},{y + 11:.1f} L{cx:.1f},{y + 16:.1f} "
+                 f"L{cx + 4.5:.1f},{y + 11:.1f}", stroke=col, sw=1.5)
+        by = y + 16 + r + 3
+    else:
+        by = y + r + 1
+        svg.line(cx, by + r, cx, y + h - 1, col, 1.5, cap="round")
+        svg.path(f"M{cx - 4.5:.1f},{y + h - 6:.1f} L{cx:.1f},{y + h - 1:.1f} "
+                 f"L{cx + 4.5:.1f},{y + h - 6:.1f}", stroke=col, sw=1.5)
+    svg.circle(cx, by, r, th["paper"], col, 1.6)
+    svg.text(cx, by + 4, letter, 12, col, "middle", "700")
+
+
 def legend_text(a):
     return (f"→ {a['to']}：{a.get('text', '')}" if a.get("to")
             else a.get("text", ""))
@@ -993,10 +1018,23 @@ def write_markdown(spec, path, svg_name):
     L.append(f"![{spec.get('title', '画面ラフ画')}]({svg_name})")
     L.append("")
     multi = len(screens) > 1
+    # 続き記号（A, B, C…）の割り当ては図と同じ規則
+    cont_out, cont_in, li = [None] * len(screens), [None] * len(screens), 0
+    for i, sc in enumerate(screens):
+        if sc.get("continues"):
+            letter = sc["continues"] if isinstance(sc["continues"], str) \
+                else chr(ord("A") + li)
+            li += 1
+            cont_out[i] = letter
+            if i + 1 < len(screens):
+                cont_in[i + 1] = letter
     for i, sc in enumerate(screens):
         if multi or sc.get("name") or sc.get("step"):
             num = sc.get("step") or str(i + 1)
             L.append(f"## {num}. {sc.get('name', '画面')}")
+            L.append("")
+        if cont_in[i]:
+            L.append(f"**{cont_in[i]}** の続き（前の枠を下へスクロールした状態）")
             L.append("")
         if sc.get("arrow"):
             L.append(f"前の画面からの遷移：**{sc['arrow']}**")
@@ -1028,6 +1066,9 @@ def write_markdown(spec, path, svg_name):
             L.append("|---|---|---|")
             for name, show, enable in conds:
                 L.append(f"| {name} | {show} | {enable} |")
+            L.append("")
+        if cont_out[i]:
+            L.append(f"↓ この画面はさらに下に続く（**{cont_out[i]}**）")
             L.append("")
     if spec.get("notes"):
         L.append("## 注記")
@@ -1070,6 +1111,26 @@ def main():
     cw = gut_l + ow + gut_r
 
     # 事前に各画面の見出し／キャプション／凡例の高さを測る
+    # 続き記号：continues を書いた画面から A, B, C… を順に振り、次の画面が受ける
+    warns = []
+    cont_out = [None] * len(screens)
+    cont_in = [None] * len(screens)
+    li = 0
+    for i, sc in enumerate(screens):
+        c = sc.get("continues")
+        if not c:
+            continue
+        letter = c if isinstance(c, str) else chr(ord("A") + li)
+        li += 1
+        cont_out[i] = letter
+        if i + 1 < len(screens):
+            cont_in[i + 1] = letter
+        else:
+            warns.append(f"最後の画面に continues が付いています（続き先がありません）: "
+                         f"{sc.get('name') or i + 1}")
+    out_h = CONT_OUT if any(cont_out) else 0
+    in_h = CONT_IN if any(cont_in) else 0
+
     tw_ = ow + gut_r      # 見出し・キャプション・凡例の折り返し幅
     head_h, cap_h, leg_h = [], [], []
     for sc in screens:
@@ -1082,7 +1143,10 @@ def main():
 
     title_h = 34 if (spec.get("title") and not fig) else 0
     notes = [] if fig else spec.get("notes", [])
-    col_h = max(head_h[i] + oh + cap_h[i] + leg_h[i] for i in range(len(screens)))
+    # 枠の上端が全画面で揃うよう、見出しと続き記号は最大値で場所を取る
+    head_top = max(head_h)
+    band = head_top + in_h + oh + out_h
+    col_h = band + max(cap_h[i] + leg_h[i] for i in range(len(screens)))
     width = margin * 2 + cw * len(screens) + gap * (len(screens) - 1)
     notes_h = 0
     if notes:
@@ -1100,7 +1164,6 @@ def main():
         y0 += title_h
 
     x = margin
-    warns = []
     for i, sc in enumerate(screens):
         ctx = {"th": th, "rects": {}, "seq": i * 100, "warn": warns}
         y = y0
@@ -1117,11 +1180,17 @@ def main():
             if label:
                 svg.text(tx, y + 13, ellipsize(label, 12.5, tw_ - (tx - fx)), 12.5,
                          th["ink"], weight="700")
-            y += head_h[i]
+        y = y0 + head_top
+        if cont_in[i]:
+            draw_connector(svg, cont_in[i], fx + ow / 2, y, in_h, ctx, "in")
+        y += in_h
         draw_screen(svg, sc, fx, y, dev, ctx)
         if sc.get("annotations"):
             draw_callouts(svg, sc["annotations"], ctx, fx, y, ow, oh)
         y += oh
+        if cont_out[i]:
+            draw_connector(svg, cont_out[i], fx + ow / 2, y, out_h, ctx, "out")
+        y += out_h
         if cap_h[i]:
             y += 8
             for j, ln in enumerate(wrap_text(sc["caption"], 10.5, tw_)):
@@ -1134,7 +1203,7 @@ def main():
         # 画面遷移の矢印
         if spec.get("flow") and i < len(screens) - 1:
             ax = x + cw + 12
-            ay = y0 + head_h[i] + oh / 2
+            ay = y0 + head_top + in_h + oh / 2
             svg.line(ax, ay, ax + gap - 26, ay, th["faint"], 1.6, cap="round")
             svg.path(f"M{ax + gap - 32:.1f},{ay - 5:.1f} l6,5 l-6,5",
                      stroke=th["faint"], sw=1.6)

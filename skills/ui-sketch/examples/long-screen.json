@@ -1,0 +1,171 @@
+{
+  "title": "アカウント設定（長い画面）",
+  "device": "phone",
+  "screens": [
+    {
+      "name": "アカウント設定",
+      "continues": true,
+      "scroll": true,
+      "appbar": {
+        "leading": "chevron-left",
+        "title": "アカウント設定"
+      },
+      "body": [
+        {
+          "type": "row",
+          "align": "center",
+          "gap": 12,
+          "children": [
+            {
+              "type": "avatar",
+              "size": 52,
+              "w": 52
+            },
+            {
+              "type": "column",
+              "flex": 1,
+              "gap": 4,
+              "children": [
+                {
+                  "type": "text",
+                  "text": "表示名",
+                  "variant": "h2"
+                },
+                {
+                  "type": "text",
+                  "text": "user@example.com",
+                  "variant": "caption",
+                  "color": "soft"
+                }
+              ]
+            },
+            {
+              "type": "button",
+              "label": "編集",
+              "variant": "outlined",
+              "w": 76,
+              "shape": "pill",
+              "icon": "pencil",
+              "id": "editprof"
+            }
+          ]
+        },
+        {
+          "type": "divider",
+          "label": "通知"
+        },
+        {
+          "type": "toggle",
+          "label": "お知らせを受け取る",
+          "on": true
+        },
+        {
+          "type": "toggle",
+          "label": "メールで受け取る",
+          "on": false,
+          "id": "mailnoti",
+          "enable_if": "「お知らせを受け取る」が ON"
+        },
+        {
+          "type": "divider",
+          "label": "表示"
+        },
+        {
+          "type": "segmented",
+          "items": [
+            "自動",
+            "ライト",
+            "ダーク"
+          ],
+          "active": 0
+        },
+        {
+          "type": "spacer",
+          "flex": true
+        }
+      ],
+      "caption": "上段。プロフィールと通知の設定。",
+      "annotations": [
+        {
+          "n": 1,
+          "target": "editprof",
+          "to": "プロフィール編集画面",
+          "text": "表示名とアイコンを変更する。"
+        },
+        {
+          "n": 2,
+          "target": "mailnoti",
+          "text": "親トグルが OFF のあいだは非活性。",
+          "side": "left"
+        }
+      ]
+    },
+    {
+      "name": "アカウント設定（続き）",
+      "appbar": {
+        "leading": "chevron-left",
+        "title": "アカウント設定"
+      },
+      "body": [
+        {
+          "type": "divider",
+          "label": "アカウント"
+        },
+        {
+          "type": "list",
+          "items": [
+            {
+              "leading": "lock",
+              "title": "パスワードの変更",
+              "trailing": ">",
+              "id": "pw"
+            },
+            {
+              "leading": "download",
+              "title": "データを書き出す",
+              "subtitle": "CSV で保存します。"
+            },
+            {
+              "leading": "logout",
+              "title": "ログアウト",
+              "id": "logout"
+            },
+            {
+              "leading": "delete",
+              "title": "アカウントを削除",
+              "id": "del"
+            }
+          ]
+        },
+        {
+          "type": "spacer",
+          "flex": true
+        }
+      ],
+      "caption": "下段。破壊的な操作は最後にまとめる。",
+      "annotations": [
+        {
+          "n": 3,
+          "target": "pw",
+          "to": "パスワード変更画面",
+          "text": "再認証を挟む。"
+        },
+        {
+          "n": 4,
+          "target": "logout",
+          "to": "ログイン画面",
+          "text": "確認ダイアログののちログイン画面へ。",
+          "side": "left"
+        },
+        {
+          "n": 5,
+          "target": "del",
+          "text": "確認ダイアログで文言を入力させてから実行する。"
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "四角い番号は画面遷移、丸い番号は説明。A は同じ画面の続きを示す。"
+  ]
+}

@@ -17,7 +17,7 @@ Claude Code / Claude アプリで使える **Agent Skills** の公開コレク�
 | [spec-driven-dev](skills/spec-driven-dev/) | 開発プロセス | 実装前に仕様書（spec）を書き、設計判断は ADR に1枚ずつ残す進め方。spec は常に「現在の仕様」だけを書き、変更時は差分を追記せず本文を書き換える。テンプレートと運用ルールつき。 |
 | [flutter-lean-architecture](skills/flutter-lean-architecture/) | アプリ開発 | コード生成を使わない Flutter 構成。feature-first + 軽量レイヤード、Riverpod の手書き provider、`--dart-define-from-file` による環境切替、余白・角丸・duration のトークン集約。コード生成を限定解禁する条件も規定。 |
 | [exam-prep](skills/exam-prep/) | 学習 | 資格試験の対策を「要点まとめ → 即時採点の単一 HTML 模擬試験 → 採点結果から間違いの《型》を分析 → 型を逆向きから問う追加問題」のループで回す。集計ではなく、複数の誤答に共通するパターンを言語化することに主眼を置く。依存なしの模試テンプレートつき。 |
-| [ui-sketch](skills/ui-sketch/) | アプリ開発 | Flutter/Dart・SwiftUI/Swift の UI コードから、画面のラフ画（ワイヤーフレーム以上・モック未満）を SVG/PNG で生成。番号バッジつきの画面仕様書用の図、矢印つきの手順書用の遷移図に対応。`--md` で図には UI と採番だけ残し、文言は Markdown に分離する。Python 標準ライブラリのみ（PNG 化のみ Chrome）。 |
+| [ui-sketch](skills/ui-sketch/) | アプリ開発 | Flutter/Dart・SwiftUI/Swift の UI コードから、画面のラフ画（ワイヤーフレーム以上・モック未満）を SVG/PNG で生成。要素の採番、画面遷移の区別、長い画面の続き記号（A/B/C）に対応し、`--md` で図には UI と採番だけ残して文言・遷移先・表示/活性条件を Markdown に分離する。アイコンは MDI 名で指定（SF Symbols・`Icons.*` はエイリアスで解決）。Python 標準ライブラリのみ（PNG 化のみ Chrome）。 |
 | [app-design-philosophy](skills/app-design-philosophy/) | 設計・UX | アプリの UI/UX 判断の基準を1枚のドキュメントにまとめる。ヒアリングからトレードオフ表・避ける語彙・良い文言/悪い文言の実例を引き出し、生成される UI がフレームワークのデフォルトに落ちるのを防ぐ。 |
 
 ## インストール

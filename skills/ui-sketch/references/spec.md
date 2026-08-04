@@ -18,6 +18,7 @@ python3 scripts/render_sketch.py spec.json -o out.svg [--md [out.md]]
 | `arrow` | 矢印のラベル | 「前の画面からの遷移」の行（矢印は図に残る） |
 | `caption` | 枠の下 | 見出し直下の本文 |
 | `annotations` | バッジ＋枠下の凡例 | バッジは図に残り、本文は No./対象/遷移先/説明の表 |
+| `continues` | 枠の外の ↓ とアルファベット | 「↓ この画面はさらに下に続く（A）」「A の続き」 |
 | `show_if` / `enable_if` | （図には出ない） | 「表示・活性条件」の表 |
 | `notes` | 図の最下部 | 「注記」の箇条書き |
 
@@ -68,12 +69,34 @@ python3 scripts/render_sketch.py spec.json -o out.svg [--md [out.md]]
 ```
 
 - `step` … 枠の上に付ける番号バッジ。手順書で使う
+- `continues` … **1画面が長くて複数の枠に分かれるとき**に付ける。`true` なら A, B, C… を自動で採番。
+  文字を直接書いてもよい（`"continues": "A"`）
 - `arrow` … `flow: true` のとき、**この画面に入る矢印**に付くラベル
 - `appbar.leading` … `back` / `menu` / `close`
 - `appbar.actions` … 文字列。1文字ならアイコン枠、2文字以上ならテキストボタンとして描く
 - `bottom.type` … `nav`（タブバー）または `buttons`（`children` にノード）。`nav` は `ids` で各タブに注釈用 id を振れる
 - `overlay.type` … `dialog` / `sheet` / `toast`。`dialog` と `sheet` は背面が暗くなる
 - `scroll` … `true` で下端に破線を引き「下に続く」ことを示す。**本文が枠に収まらないときは警告が出るので、要素を削るかこれを付ける**
+
+## 長い画面を分ける（続き記号）
+
+1画面がスマホの高さに収まらないときは、枠を複数に分けて `continues` でつなぐ。
+
+```json
+"screens": [
+  { "name": "設定", "continues": true, "scroll": true, "body": [ ... ] },
+  { "name": "設定（続き）", "body": [ ... ] }
+]
+```
+
+- 続く側の枠の**下**に「↓ ⓐ」、受ける側の枠の**上**に「ⓐ ↓」が出て、枠へ矢印が伸びる
+- 文字は `continues` を書いた順に A, B, C… 3枚以上に分けても続く
+- **「上」「下」のような日本語の見出しに頼らない。** 枠が3つ以上、または縦に折り返して並ぶと意味が通らなくなる
+- `scroll: true` も併せて付けると、枠の下端に破線が出て「下に続く」ことが二重に伝わる
+- Markdown 側にも「↓ この画面はさらに下に続く（**A**）」「**A** の続き」が入る
+
+**画面遷移（`flow` と `arrow`）とは別物。** 続き記号は同じ画面のスクロール、
+遷移の矢印は別画面への移動を表す。1枚の図で混ぜてもよいが、意味を取り違えないこと。
 
 ## ノード
 
