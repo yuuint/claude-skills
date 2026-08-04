@@ -12,7 +12,7 @@ Claude Code / Claude アプリで使える **Agent Skills** の公開コレク�
 | [trip-planner](skills/trip-planner/) | 旅行 | 複数人の国内旅行の計画書を Markdown 一式で作成・改訂。日別工程表（確定／未手配／提案の区分）、確定額と見込額を分けた予算、出発地の違いを考慮した割り勘精算、グルメ・アクティビティ候補、期限を逆算した TODO まで。 |
 | [trip-planner-pdf](skills/trip-planner-pdf/) | 旅行 | 上記の Markdown 一式を A4 の提案書スタイル PDF に組み上げる。印刷用 CSS とコンポーネント集つき。Chrome のヘッドレス印刷を使うため追加インストール不要。 |
 | [trip-map](skills/trip-map/) | 旅行 | 旅程に載せる地図を SVG で生成。広域ルート図（Natural Earth）、海岸線つきエリア地図（OpenStreetMap）、路線模式図の3種類。Python 標準ライブラリのみで動作。 |
-| [app-store-submission](skills/app-store-submission/) | アプリ開発 | App Store Connect / Google Play Console の全入力項目を、値付きのチェックリストに落とす。コード外の申請ブロッカー（プライバシーポリシー、プライバシーマニフェスト、フィーチャーグラフィック）を先に洗い出し、広告・解析 SDK とプライバシー申告の矛盾を潰す。 |
+| [app-store-submission](skills/app-store-submission/) | アプリ開発 | App Store Connect / Google Play Console の全入力項目を、値付きのチェックリストに落とす。コード外の申請ブロッカー（プライバシーポリシー、プライバシーマニフェスト、フィーチャーグラフィック）を先に洗い出し、広告・解析 SDK とプライバシー申告の矛盾を潰す。一般アプリが実際に落ちるリジェクト条項の事例集つき。 |
 | [aso-store-copy](skills/aso-store-copy/) | アプリ開発 | ストア掲載コピー（アプリ名・サブタイトル・キーワード・説明文）を作成。App Store と Google Play で検索インデックスの仕組みが違う点を踏まえて欄ごとに語を配分し、実在しない機能を書かないための禁則を先に決める。 |
 | [spec-driven-dev](skills/spec-driven-dev/) | 開発プロセス | 実装前に仕様書（spec）を書き、設計判断は ADR に1枚ずつ残す進め方。spec は常に「現在の仕様」だけを書き、変更時は差分を追記せず本文を書き換える。テンプレートと運用ルールつき。 |
 | [flutter-lean-architecture](skills/flutter-lean-architecture/) | アプリ開発 | コード生成を使わない Flutter 構成。feature-first + 軽量レイヤード、Riverpod の手書き provider、`--dart-define-from-file` による環境切替、余白・角丸・duration のトークン集約。コード生成を限定解禁する条件も規定。 |

@@ -34,7 +34,12 @@ App Store Connect と Google Play Console の**入力項目は 100 を超える*
 4. **技術タスクを実装側に落とす**
    `Info.plist` / `PrivacyInfo.xcprivacy` / `AndroidManifest.xml` / リリースビルド設定。チェックリストの「申請前の技術タスク」節。
 
-5. **未確定項目を残す**
+5. **リジェクト事例と突き合わせる**（[references/rejections.md](references/rejections.md)）
+   このアプリに該当しそうな条項を拾い、チェックリストに項目として足す。
+   **ログイン・課金・広告・権限のどれかがあるなら必ず読む。**
+   すでに落ちている場合は、リジェクト文面の条項番号でこのファイルを引く。
+
+6. **未確定項目を残す**
    埋まらなかったものは消さずに「判断が要るもの」節に残し、ユーザーへ質問として提示して終わる。
 
 掲載コピー本文（アプリ名・説明文・キーワード）はこのスキルの対象外。→ `aso-store-copy` スキル。
@@ -52,12 +57,17 @@ App Store Connect と Google Play Console の**入力項目は 100 を超える*
 | 事故 | 内容 |
 |---|---|
 | **「完全オフライン」と広告 SDK の矛盾** | アプリ本体がデータを送らないことと、SDK が端末 ID・利用状況を送ることは**別の話**。広告/解析を入れたら掲載文に「完全オフライン」とは書けない。「オフライン・ファースト」と表現する。 |
+| **申告と実装の食い違い** | 両ストアで最頻のリジェクト理由。**自分のコードが送っていなくても SDK が送っていれば申告対象**。Android は `AD_ID` 権限がマニフェストマージで勝手に入る。 |
+| **アカウント削除の導線が無い** | アカウント登録できるなら、iOS は**アプリ内に削除機能**が必須（5.1.1(v)）、Play は**アプリ内＋公開 Web ページ**の両方。「メールで依頼」は不可。 |
 | プライバシーマニフェスト漏れ | iOS は広告・解析 SDK を使うなら `PrivacyInfo.xcprivacy` が実質必須。無いとビルドアップロード時に警告 → 審査で指摘。 |
+| サポート URL がトップページ | iOS 1.5。連絡手段の書かれた**アプリ専用ページ**が要る。使わないマーケティング URL は空欄にする。 |
 | フィーチャーグラフィック忘れ | Google Play は 1024×500 が**必須**。これが無いと公開できない。 |
 | 暗号化申告の質問ループ | `ITSAppUsesNonExemptEncryption` を `Info.plist` に入れておかないと、毎回の申請で質問される。 |
 | スクショに広告が写る | 広告表示ビルドで撮ると審査・見栄えの両方で不利。**広告を隠すビルドフラグで撮る**。 |
+| スクショが実画面でない | iOS 2.3.3。タイトルアート・ログイン画面・スプラッシュだけは不可。Play は順位や価格の表記も不可。 |
 | アイコンの透過 | iOS の 1024×1024 は**透過なし**。透過 PNG はアップロードで弾かれる。 |
 | バージョン 0.x での申請 | 申請時は `1.0.0` 以上を推奨。 |
+| **手続き側で止まる** | 機能に問題が無くても、年齢レーティング質問票の再回答・EU トレーダー情報・ビルド SDK 要件・Play のクローズドテスト要件・Target API level のどれかで公開できないことがある。→ [references/rejections.md](references/rejections.md) |
 
 ## 出力形式
 
@@ -68,7 +78,8 @@ App Store Connect と Google Play Console の**入力項目は 100 を超える*
 1. App Store Connect（iOS）
 2. Google Play Console（Android）
 3. 申請前の技術タスク（コード / 設定側）
-4. 未確定で判断が要るもの
+4. リジェクト予防（提出ボタンを押す前に通す）
+5. 未確定で判断が要るもの
 ```
 
 チェックリストを更新したら、残っている ⛔ と ⚠️ の件数をユーザーに報告して終わる。
@@ -77,6 +88,7 @@ App Store Connect と Google Play Console の**入力項目は 100 を超える*
 
 - [assets/submission-checklist.md](assets/submission-checklist.md) — そのままコピーして使うテンプレート
 - [references/blockers.md](references/blockers.md) — 申請をブロックするコード外成果物の一覧
+- [references/rejections.md](references/rejections.md) — **リジェクト事例集**（一般アプリが実際に落ちる条項・回避策・落ちたときの動き方）
 - [references/ios-app-store.md](references/ios-app-store.md) — App Store Connect の項目詳細
 - [references/google-play.md](references/google-play.md) — Google Play Console の項目詳細
 - 関連スキル: `aso-store-copy`（掲載コピーとキーワード）
