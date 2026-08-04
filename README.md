@@ -16,6 +16,7 @@ Claude Code / Claude アプリで使える **Agent Skills** の公開コレク�
 | [aso-store-copy](skills/aso-store-copy/) | アプリ開発 | ストア掲載コピー（アプリ名・サブタイトル・キーワード・説明文）を作成。App Store と Google Play で検索インデックスの仕組みが違う点を踏まえて欄ごとに語を配分し、実在しない機能を書かないための禁則を先に決める。 |
 | [spec-driven-dev](skills/spec-driven-dev/) | 開発プロセス | 実装前に仕様書（spec）を書き、設計判断は ADR に1枚ずつ残す進め方。spec は常に「現在の仕様」だけを書き、変更時は差分を追記せず本文を書き換える。テンプレートと運用ルールつき。 |
 | [flutter-lean-architecture](skills/flutter-lean-architecture/) | アプリ開発 | コード生成を使わない Flutter 構成。feature-first + 軽量レイヤード、Riverpod の手書き provider、`--dart-define-from-file` による環境切替、余白・角丸・duration のトークン集約。コード生成を限定解禁する条件も規定。 |
+| [exam-prep](skills/exam-prep/) | 学習 | 資格試験の対策を「要点まとめ → 即時採点の単一 HTML 模擬試験 → 採点結果から間違いの《型》を分析 → 型を逆向きから問う追加問題」のループで回す。集計ではなく、複数の誤答に共通するパターンを言語化することに主眼を置く。依存なしの模試テンプレートつき。 |
 | [app-design-philosophy](skills/app-design-philosophy/) | 設計・UX | アプリの UI/UX 判断の基準を1枚のドキュメントにまとめる。ヒアリングからトレードオフ表・避ける語彙・良い文言/悪い文言の実例を引き出し、生成される UI がフレームワークのデフォルトに落ちるのを防ぐ。 |
 
 ## インストール

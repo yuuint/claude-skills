@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>模擬試験</title>
+<style>
+  :root{
+    --bg:#fbfbfa; --fg:#1a1a19; --muted:#6b6b66; --line:#e3e3df;
+    --card:#fff; --ok:#177245; --okbg:#e8f5ee; --ng:#a32020; --ngbg:#fbeaea;
+    --accent:#2f5fd0; --bar:#ddddd8;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#161614; --fg:#eceae6; --muted:#9a978f; --line:#33312d;
+      --card:#1f1e1b; --ok:#6cc48f; --okbg:#1c2f24; --ng:#e28b8b; --ngbg:#33201f;
+      --accent:#7ba2f0; --bar:#33312d;
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);
+    font:16px/1.7 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;
+    -webkit-text-size-adjust:100%}
+  .wrap{max-width:720px;margin:0 auto;padding:0 16px 64px}
+
+  /* ---- 上部固定バー：スコア換算と合格ライン ---- */
+  header{position:sticky;top:0;z-index:10;background:var(--bg);
+    border-bottom:1px solid var(--line);padding:10px 0 8px}
+  .hrow{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;
+    max-width:720px;margin:0 auto;padding:0 16px}
+  .htitle{font-weight:700;font-size:15px}
+  .hstat{margin-left:auto;font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted)}
+  .hscore{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+  .hscore.pass{color:var(--ok)} .hscore.fail{color:var(--ng)}
+  .track{position:relative;height:8px;background:var(--bar);border-radius:99px;
+    margin:8px auto 0;max-width:688px}
+  .fill{height:100%;border-radius:99px;background:var(--ng);transition:width .25s}
+  .fill.pass{background:var(--ok)}
+  .mark{position:absolute;top:-4px;width:2px;height:16px;background:var(--fg);opacity:.75}
+  .mark span{position:absolute;top:16px;left:-14px;font-size:10px;color:var(--muted);white-space:nowrap}
+
+  /* ---- カード ---- */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:18px;margin-top:20px}
+  .meta{font-size:12px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap}
+  .tag{border:1px solid var(--line);border-radius:99px;padding:1px 8px}
+  .q{margin:12px 0 16px;font-size:17px;font-weight:600;line-height:1.65}
+  .choices{display:flex;flex-direction:column;gap:8px}
+  .choice{text-align:left;width:100%;font:inherit;color:inherit;cursor:pointer;
+    background:transparent;border:1px solid var(--line);border-radius:9px;
+    padding:11px 13px;display:flex;gap:10px;align-items:flex-start;line-height:1.6}
+  .choice:hover:not(:disabled){border-color:var(--accent)}
+  .choice:disabled{cursor:default}
+  .choice .k{font-weight:700;color:var(--muted);flex:none}
+  .choice.correct{background:var(--okbg);border-color:var(--ok)}
+  .choice.correct .k{color:var(--ok)}
+  .choice.wrong{background:var(--ngbg);border-color:var(--ng)}
+  .choice.wrong .k{color:var(--ng)}
+
+  .exp{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-size:15px}
+  .verdict{font-weight:700;margin-bottom:6px}
+  .verdict.ok{color:var(--ok)} .verdict.ng{color:var(--ng)}
+  .exp p{margin:6px 0}
+  .exp .lbl{color:var(--muted);font-size:12px;font-weight:700;margin-right:4px}
+
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+  button.btn{font:inherit;cursor:pointer;border-radius:9px;padding:9px 16px;
+    border:1px solid var(--line);background:var(--card);color:var(--fg)}
+  button.btn:hover{border-color:var(--accent)}
+  button.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+
+  table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
+  th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:600;font-size:12px}
+  td.n{text-align:right;font-variant-numeric:tabular-nums}
+  .wrongitem{border-left:3px solid var(--ng);padding:6px 0 6px 12px;margin:12px 0;font-size:14px}
+  .wrongitem .sub{color:var(--muted);font-size:13px}
+  textarea{width:100%;height:180px;font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;
+    background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:9px;padding:10px;margin-top:10px}
+  .note{color:var(--muted);font-size:12px;margin-top:14px;line-height:1.7}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hrow">
+    <span class="htitle" id="hTitle">模擬試験</span>
+    <span class="hscore fail" id="hScore">—</span>
+    <span class="hstat" id="hStat"></span>
+  </div>
+  <div class="track" id="track">
+    <div class="fill" id="fill" style="width:0%"></div>
+    <div class="mark" id="mark"><span id="markLabel"></span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div id="app"></div>
+</div>
+
+<script>
+/* ============================================================
+   1. 設定：試験ごとに書き換える
+   ============================================================ */
+const CONFIG = {
+  title:    "{{試験名}}",
+  passLine: 720,       // 合格ライン（scaleMin〜scaleMax のスケール上の値）
+  scaleMin: 100,       // 正答率 0% のときのスコア。素点方式なら 0
+  scaleMax: 1000,      // 正答率 100% のときのスコア。素点方式なら 100
+  randomN:  20,        // ランダムモードの出題数
+  storeKey: "quiz-progress-v1"   // 試験ごとに変える
+};
+
+/* ============================================================
+   2. 問題：ここに追加していく
+      domain … 出題範囲の区分（ドメイン別集計の単位）
+      type   … knowledge / pair / definition / layer /
+               elimination / reflex / order / qualifier
+      trap   … 「なぜその誤答を選んでしまうか」。ここが一番効く
+      ref    … cram-sheet.md の見出し名（復習の導線）
+   ============================================================ */
+const QUESTIONS = [
+  {
+    id: 1,
+    domain: "{{ドメインA}}",
+    type: "pair",
+    q: "{{設問文。実務の文脈がある文にする}}",
+    choices: ["{{選択肢A}}", "{{選択肢B：対になる概念の正しい説明を置く}}", "{{選択肢C}}", "{{選択肢D}}"],
+    answer: 0,
+    why: "{{なぜ正解か}}",
+    trap: "{{選択肢Bは○○の説明。両者を逆に覚えていると手が伸びる}}",
+    ref: "1. {{領域名}}"
+  },
+  {
+    id: 2,
+    domain: "{{ドメインA}}",
+    type: "pair",
+    q: "{{問1 の逆向き。ペアは必ず両側から出す}}",
+    choices: ["{{}}", "{{}}", "{{}}", "{{}}"],
+    answer: 1,
+    why: "{{}}",
+    trap: "{{}}",
+    ref: "1. {{領域名}}"
+  },
+  {
+    id: 3,
+    domain: "{{ドメインB}}",
+    type: "definition",
+    q: "{{名前から意味を推測できない用語を問う}}",
+    choices: ["{{}}", "{{}}", "{{名前から推測すると正しく見える説明}}", "{{}}"],
+    answer: 0,
+    why: "{{}}",
+    trap: "{{名前の字面から意味を組み立てると選択肢Cに見える。ここは推測が効かない}}",
+    ref: "2. {{領域名}}"
+  }
+];
+
+/* ============================================================
+   3. 以下、実装（通常は編集不要）
+   ============================================================ */
+const KEYS = ["A","B","C","D","E","F"];
+const app   = document.getElementById("app");
+const store = {
+  read(){ try{ return JSON.parse(localStorage.getItem(CONFIG.storeKey)) || {}; }catch(e){ return {}; } },
+  write(v){ try{ localStorage.setItem(CONFIG.storeKey, JSON.stringify(v)); }catch(e){} }
+};
+
+let state = null;   // { list, i, picks:[], mode }
+
+function scoreOf(correct, total){
+  if(!total) return CONFIG.scaleMin;
+  const r = correct / total;
+  return Math.round(CONFIG.scaleMin + (CONFIG.scaleMax - CONFIG.scaleMin) * r);
+}
+function shuffle(a){
+  const b = a.slice();
+  for(let i=b.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [b[i],b[j]]=[b[j],b[i]]; }
+  return b;
+}
+
+/* ---- 上部バー ---- */
+function paintHeader(){
+  document.getElementById("hTitle").textContent = CONFIG.title;
+  const span = CONFIG.scaleMax - CONFIG.scaleMin;
+  const pct  = Math.max(0, Math.min(100, (CONFIG.passLine - CONFIG.scaleMin) / span * 100));
+  document.getElementById("mark").style.left = pct + "%";
+  document.getElementById("markLabel").textContent = "合格 " + CONFIG.passLine;
+
+  if(!state){ document.getElementById("hScore").textContent = "—";
+              document.getElementById("hStat").textContent = ""; return; }
+  const done = state.picks.filter(p => p !== null && p !== undefined).length;
+  const ok   = state.picks.filter((p,i) => p === state.list[i].answer).length;
+  const sc   = scoreOf(ok, done);
+  const pass = sc >= CONFIG.passLine;
+
+  const el = document.getElementById("hScore");
+  el.textContent = done ? sc : "—";
+  el.className = "hscore " + (pass ? "pass" : "fail");
+  document.getElementById("hStat").textContent =
+    done ? `${ok}/${done} 正解（${Math.round(ok/done*100)}%）　全${state.list.length}問` : `全${state.list.length}問`;
+
+  const fill = document.getElementById("fill");
+  fill.style.width = (done ? Math.max(0,Math.min(100,(sc-CONFIG.scaleMin)/span*100)) : 0) + "%";
+  fill.className = "fill" + (pass ? " pass" : "");
+}
+
+/* ---- 画面：スタート ---- */
+function renderStart(){
+  state = null; paintHeader();
+  const saved = store.read();
+  const wrongIds = saved.wrong || [];
+  app.innerHTML = `
+    <div class="card">
+      <div class="q">${CONFIG.title}</div>
+      <p class="meta">全 ${QUESTIONS.length} 問 ／ 合格ライン ${CONFIG.passLine}（${CONFIG.scaleMin}〜${CONFIG.scaleMax}）</p>
+      <p style="margin-top:14px">選択した瞬間に正誤と解説が出ます。上のバーは今の正答率をスコアに換算した目安です。</p>
+      <div class="actions">
+        <button class="btn primary" data-mode="all">通しで解く（${QUESTIONS.length}問）</button>
+        <button class="btn" data-mode="random">ランダム ${CONFIG.randomN} 問</button>
+        ${wrongIds.length ? `<button class="btn" data-mode="wrong">前回の間違いだけ（${wrongIds.length}問）</button>` : ""}
+      </div>
+      <p class="note">
+        この問題は公開されている出題範囲と一般知識から作った練習用で、本番の問題ではありません。<br>
+        スコアは合否の予測ではなく、<strong>間違いの型を見つけるための道具</strong>として使ってください。
+      </p>
+    </div>`;
+  app.querySelectorAll("button[data-mode]").forEach(b =>
+    b.onclick = () => start(b.dataset.mode));
+}
+
+function start(mode){
+  let list;
+  if(mode === "random")      list = shuffle(QUESTIONS).slice(0, CONFIG.randomN);
+  else if(mode === "wrong"){ const w = store.read().wrong || [];
+                             list = QUESTIONS.filter(q => w.includes(q.id)); }
+  else                       list = QUESTIONS.slice();
+  if(!list.length){ renderStart(); return; }
+  state = { list, i:0, picks:new Array(list.length).fill(null), mode,
+            startedAt:new Date() };
+  renderQ();
+}
+
+/* ---- 画面：設問 ---- */
+function renderQ(){
+  const q = state.list[state.i];
+  const picked = state.picks[state.i];
+  const answered = picked !== null;
+
+  app.innerHTML = `
+    <div class="card">
+      <div class="meta">
+        <span class="tag">${state.i+1} / ${state.list.length}</span>
+        <span class="tag">${esc(q.domain)}</span>
+      </div>
+      <div class="q">${esc(q.q)}</div>
+      <div class="choices">
+        ${q.choices.map((c,ci) => {
+          let cls = "choice";
+          if(answered && ci === q.answer)        cls += " correct";
+          else if(answered && ci === picked)     cls += " wrong";
+          return `<button class="${cls}" data-ci="${ci}" ${answered?"disabled":""}>
+                    <span class="k">${KEYS[ci]}</span><span>${esc(c)}</span></button>`;
+        }).join("")}
+      </div>
+      ${answered ? explain(q, picked) : ""}
+      <div class="actions">
+        ${state.i > 0 ? `<button class="btn" id="prev">← 前へ</button>` : ""}
+        ${answered ? `<button class="btn primary" id="next">${
+            state.i === state.list.length-1 ? "結果を見る" : "次へ →"}</button>` : ""}
+      </div>
+    </div>`;
+
+  app.querySelectorAll(".choice").forEach(b => b.onclick = () => pick(+b.dataset.ci));
+  const nx = document.getElementById("next");
+  if(nx) nx.onclick = () => {
+    if(state.i === state.list.length-1) renderResult();
+    else { state.i++; renderQ(); window.scrollTo(0,0); }
+  };
+  const pv = document.getElementById("prev");
+  if(pv) pv.onclick = () => { state.i--; renderQ(); window.scrollTo(0,0); };
+
+  paintHeader();
+}
+
+function explain(q, picked){
+  const ok = picked === q.answer;
+  return `<div class="exp">
+      <div class="verdict ${ok?"ok":"ng"}">${ok?"正解":"不正解"}　正解は ${KEYS[q.answer]}</div>
+      <p>${esc(q.why||"")}</p>
+      ${(!ok && q.trap) ? `<p><span class="lbl">なぜ選んでしまうか</span>${esc(q.trap)}</p>` : ""}
+      ${q.ref ? `<p><span class="lbl">まとめの該当箇所</span>${esc(q.ref)}</p>` : ""}
+    </div>`;
+}
+
+function pick(ci){
+  if(state.picks[state.i] !== null) return;
+  state.picks[state.i] = ci;
+  renderQ();
+}
+
+/* ---- 画面：結果 ---- */
+function renderResult(){
+  const list = state.list, picks = state.picks;
+  const done = picks.filter(p => p !== null).length;
+  const ok   = picks.filter((p,i) => p === list[i].answer).length;
+  const sc   = scoreOf(ok, done);
+
+  // ドメイン別
+  const dom = {};
+  list.forEach((q,i) => {
+    const d = dom[q.domain] || (dom[q.domain] = {t:0,o:0});
+    if(picks[i] === null) return;
+    d.t++; if(picks[i] === q.answer) d.o++;
+  });
+
+  // 間違いを保存（次回の「間違いだけ」モード用）
+  const wrong = list.filter((q,i) => picks[i] !== null && picks[i] !== q.answer);
+  store.write({ wrong: wrong.map(q => q.id), at: new Date().toISOString() });
+
+  app.innerHTML = `
+    <div class="card">
+      <div class="q">結果：${sc} / ${CONFIG.scaleMax}
+        <span style="font-size:14px;font-weight:400;color:var(--muted)">
+          （${done}問中${ok}問正解・正答率${done?Math.round(ok/done*100):0}%）</span></div>
+      <p class="meta"><span class="tag">${sc >= CONFIG.passLine ? "合格ライン超え" : "合格ラインまで " + (CONFIG.passLine - sc)}</span></p>
+
+      <table>
+        <tr><th>ドメイン</th><th class="n">正解</th><th class="n">正答率</th></tr>
+        ${Object.entries(dom).map(([k,v]) =>
+          `<tr><td>${esc(k)}</td><td class="n">${v.o}/${v.t}</td>
+               <td class="n">${v.t?Math.round(v.o/v.t*100):0}%</td></tr>`).join("")}
+      </table>
+
+      ${wrong.length ? `<h3 style="font-size:15px;margin:22px 0 0">間違えた ${wrong.length} 問</h3>` : ""}
+      ${wrong.map(q => {
+        const i = list.indexOf(q);
+        return `<div class="wrongitem">
+          <div>[${esc(q.domain)}] ${esc(q.q)}</div>
+          <div class="sub">正解: ${KEYS[q.answer]}）${esc(q.choices[q.answer])}</div>
+          <div class="sub">自分の回答: ${KEYS[picks[i]]}）${esc(q.choices[picks[i]])}</div>
+        </div>`;
+      }).join("")}
+
+      <div class="actions">
+        ${wrong.length ? `<button class="btn primary" id="again">間違えた ${wrong.length} 問をもう一周</button>` : ""}
+        <button class="btn" id="copy">結果をコピー</button>
+        <button class="btn" id="home">最初に戻る</button>
+      </div>
+
+      <p class="note">
+        「結果をコピー」で貼り付け用のテキストが出ます。<strong>そのまま AI に貼って、間違いの《型》を分析させる</strong>のがこのループの本体です。<br>
+        点数そのものより、<strong>複数の誤答に共通するパターン</strong>を言語化させてください。
+      </p>
+      <textarea id="out" class="hidden" readonly></textarea>
+    </div>`;
+
+  const ag = document.getElementById("again");
+  if(ag) ag.onclick = () => start("wrong");
+  document.getElementById("home").onclick = renderStart;
+  document.getElementById("copy").onclick = () => {
+    const text = buildReport(list, picks, dom, sc, ok, done);
+    const ta = document.getElementById("out");
+    ta.classList.remove("hidden"); ta.value = text; ta.select();
+    if(navigator.clipboard) navigator.clipboard.writeText(text).catch(()=>{});
+    document.getElementById("copy").textContent = "コピーしました";
+  };
+  paintHeader();
+  window.scrollTo(0,0);
+}
+
+/* ---- 貼り戻し用テキスト（ループの入力になる） ---- */
+function buildReport(list, picks, dom, sc, ok, done){
+  const now = new Date();
+  const p2 = n => String(n).padStart(2,"0");
+  const stamp = `${now.getFullYear()}-${p2(now.getMonth()+1)}-${p2(now.getDate())} ${p2(now.getHours())}:${p2(now.getMinutes())}`;
+  const modeName = {all:"通し", random:`ランダム${CONFIG.randomN}問`, wrong:"間違いのみ復習"}[state.mode] || state.mode;
+
+  let s = `【${CONFIG.title} 模擬試験の結果】\n`;
+  s += `実施: ${stamp}\nモード: ${modeName}\n`;
+  s += `スコア: ${sc}/${CONFIG.scaleMax}（${done}問中${ok}問正解・正答率${done?Math.round(ok/done*100):0}%）\n\n`;
+  s += `■ ドメイン別\n`;
+  Object.entries(dom).forEach(([k,v]) =>
+    s += `${k}: ${v.o}/${v.t}（${v.t?Math.round(v.o/v.t*100):0}%）\n`);
+
+  const wrong = list.filter((q,i) => picks[i] !== null && picks[i] !== q.answer);
+  s += `\n■ 間違えた ${wrong.length} 問\n`;
+  wrong.forEach(q => {
+    const i = list.indexOf(q);
+    s += `・[${q.domain}/${q.type||"-"}] ${q.q}\n`;
+    s += `   正解: ${KEYS[q.answer]}（${q.choices[q.answer]}）\n`;
+    s += `   自分の回答: ${KEYS[picks[i]]}（${q.choices[picks[i]]}）\n`;
+  });
+
+  s += `\n---\nこの結果を見て、弱いドメインと「つまずいている考え方の型」を分析して。\n`;
+  s += `集計ではなく、複数の誤答に共通するパターンを 2〜4 個に言語化してほしい。\n`;
+  s += `過去の回の結果も踏まえて、同じ型が繰り返し出ていないかも見て。\n`;
+  s += `そのうえで、その型だけを狙った追加問題を作って問題集を更新して。\n`;
+  s += `対比するもの（ペア）は必ず逆向きからも出題すること。\n`;
+  return s;
+}
+
+function esc(s){ return String(s==null?"":s)
+  .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+paintHeader();
+renderStart();
+</script>
+</body>
+</html>
