@@ -1,0 +1,57 @@
+{
+  "title": "メンバー招待の手順",
+  "device": "phone",
+  "flow": true,
+  "screens": [
+    {
+      "step": "1",
+      "name": "グループ画面",
+      "appbar": { "title": "グループ", "actions": ["＋"] },
+      "body": [
+        { "type": "card", "title": "旅行グループ", "children": [
+          { "type": "text", "text": "メンバー 3人 / 未精算 2件", "variant": "caption", "color": "soft" },
+          { "type": "row", "gap": 8, "children": [
+            { "type": "button", "label": "招待", "variant": "outlined", "id": "invite" },
+            { "type": "button", "label": "精算", "variant": "text" }
+          ]}
+        ]},
+        { "type": "list", "count": 3 },
+        { "type": "spacer", "flex": true }
+      ],
+      "bottom": { "type": "nav", "items": ["ホーム", "履歴", "設定"], "active": 0 },
+      "annotations": [{ "n": 1, "target": "invite", "text": "「招待」を押す。" }]
+    },
+    {
+      "step": "2",
+      "name": "招待方法の選択",
+      "arrow": "招待",
+      "appbar": { "leading": "back", "title": "グループ" },
+      "body": [
+        { "type": "list", "count": 3 },
+        { "type": "spacer", "flex": true }
+      ],
+      "overlay": {
+        "type": "sheet",
+        "title": "招待方法を選ぶ",
+        "children": [
+          { "type": "button", "label": "リンクをコピー", "variant": "outlined", "id": "copy" },
+          { "type": "button", "label": "QR コードを表示", "variant": "outlined" },
+          { "type": "button", "label": "キャンセル", "variant": "text" }
+        ]
+      },
+      "annotations": [{ "n": 2, "target": "copy", "text": "「リンクをコピー」を選ぶ。" }]
+    },
+    {
+      "step": "3",
+      "name": "コピー完了",
+      "arrow": "コピー",
+      "appbar": { "leading": "back", "title": "グループ" },
+      "body": [
+        { "type": "list", "count": 3 },
+        { "type": "spacer", "flex": true }
+      ],
+      "overlay": { "type": "toast", "title": "招待リンクをコピーしました" },
+      "caption": "コピーしたリンクを任意のアプリで共有する。"
+    }
+  ]
+}

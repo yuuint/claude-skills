@@ -1,0 +1,53 @@
+{
+  "title": "管理画面：注文一覧",
+  "device": "web",
+  "screens": [
+    {
+      "url": "https://example.com/admin/orders",
+      "appbar": { "leading": "menu", "title": "注文一覧", "actions": ["新規作成"] },
+      "body": [
+        {
+          "type": "row",
+          "gap": 12,
+          "align": "center",
+          "children": [
+            { "type": "field", "placeholder": "注文番号・顧客名で検索", "icon": "search", "flex": 3, "id": "search" },
+            { "type": "segmented", "items": ["すべて", "未対応", "完了"], "active": 1, "flex": 2 }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": ["注文番号", "顧客", "金額", "状態"],
+          "widths": [0.24, 0.34, 0.2, 0.22],
+          "rows": [
+            ["ORD-0001", "サンプル商事", "12,800", "未対応"],
+            ["ORD-0002", "テスト工業", "4,300", "未対応"],
+            ["ORD-0003", "サンプル商事", "58,000", "完了"],
+            ["ORD-0004", "デモ物産", "9,600", "完了"]
+          ],
+          "id": "table"
+        },
+        {
+          "type": "row",
+          "gap": 12,
+          "children": [
+            { "type": "card", "title": "今月の受注", "children": [
+              { "type": "text", "text": "128 件", "variant": "h1" },
+              { "type": "text", "text": "前月比 +12%", "variant": "caption", "color": "soft" }
+            ]},
+            { "type": "card", "title": "未対応", "children": [
+              { "type": "text", "text": "9 件", "variant": "h1" },
+              { "type": "text", "text": "うち期限超過 2 件", "variant": "caption", "color": "soft" }
+            ]}
+          ]
+        },
+        { "type": "spacer", "flex": true }
+      ],
+      "annotations": [
+        { "n": 1, "target": "search", "text": "入力から300ms後に自動で絞り込む（検索ボタンなし）。" },
+        { "n": 2, "target": "table", "text": "1ページ50件。行クリックで詳細画面へ遷移する。" }
+      ]
+    }
+  ],
+  "notes": ["数値はすべて表示例。実データではない。"]
+}

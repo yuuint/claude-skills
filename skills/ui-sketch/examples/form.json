@@ -1,0 +1,45 @@
+{
+  "title": "支払い登録画面",
+  "subtitle": "画面仕様書 3.2",
+  "device": "phone",
+  "screens": [
+    {
+      "appbar": { "leading": "back", "title": "支払いを登録", "actions": ["保存"], "id": "save" },
+      "body": [
+        { "type": "segmented", "items": ["立替", "共同", "個人"], "active": 0, "id": "kind" },
+        { "type": "field", "label": "金額", "placeholder": "0", "trailing": "円", "id": "amount" },
+        { "type": "field", "label": "内容", "placeholder": "例：夕食代" },
+        { "type": "text", "text": "支払った人", "variant": "label", "color": "soft" },
+        { "type": "chips", "items": ["自分", "メンバーA", "メンバーB", "メンバーC"], "active": "自分" },
+        { "type": "divider", "label": "分担" },
+        {
+          "type": "list",
+          "items": [
+            { "leading": "check", "title": "メンバーA", "trailing": "1,200" },
+            { "leading": "check", "title": "メンバーB", "trailing": "1,200" },
+            { "leading": "check", "title": "メンバーC", "trailing": "1,200" }
+          ],
+          "id": "split"
+        },
+        { "type": "notice", "tone": "warn", "text": "端数は先頭のメンバーに寄せられます。", "id": "round" },
+        { "type": "spacer", "flex": true }
+      ],
+      "bottom": {
+        "type": "buttons",
+        "children": [{ "type": "button", "label": "この内容で登録", "variant": "filled" }],
+        "id": "submit"
+      },
+      "caption": "金額が未入力のあいだ登録ボタンは無効。",
+      "annotations": [
+        { "n": 1, "target": "kind", "text": "支払い種別。既定は「立替」。" },
+        { "n": 2, "target": "amount", "text": "数値のみ。3桁ごとに区切って表示する。" },
+        { "n": 3, "target": "split", "text": "チェックを外すと残りのメンバーで再計算する。" },
+        { "n": 4, "target": "round", "text": "割り切れないときだけ表示。" },
+        { "n": 5, "target": "submit", "text": "押下後は完了画面へ遷移する。" }
+      ]
+    }
+  ],
+  "notes": [
+    "この図はレイアウトの意図を示すラフ画で、実際の配色・余白は実装に従う。"
+  ]
+}
