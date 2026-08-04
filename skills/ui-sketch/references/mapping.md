@@ -8,6 +8,36 @@
 4. **文字列を拾う** — `Text('...')`、`labelText:`、`hintText:`、`.navigationTitle("...")` の実リテラルをそのまま JSON に入れる。ここが「ワイヤーフレーム以上」の要
 5. **状態を1つ選ぶ** — 後述
 
+## 遷移と条件は必ず拾う
+
+コードを読むときに、次の2つは**図に描く見た目より優先して**書き出す。
+
+**1. 別画面・シート・ダイアログへ移る導線 → 注釈に `to` を付ける**
+
+| 見つけ方（Flutter） | 見つけ方（SwiftUI / UIKit） |
+|---|---|
+| `Navigator.push` / `context.go` / `context.push` | `NavigationLink` / `.navigationDestination` |
+| `showDialog` / `showModalBottomSheet` / `showGeneralDialog` | `.sheet` / `.fullScreenCover` / `.alert` / `.confirmationDialog` |
+| `GoRoute` の `path`（遷移先はパスで書く） | `dismiss()` / `popToRoot`（「前の画面へ戻る」も遷移） |
+
+`to` には遷移先の**画面クラス名かルート**を書く（`RoomTrans`、`/rooms/:id`、`確認ダイアログ` など）。
+**押しても何も起きない要素と、画面が変わる要素は、読み手にとって別物である。** 混ぜない。
+
+**2. 条件付きで出る／押せる要素 → `show_if` / `enable_if` を付ける**
+
+| コードの形 | 書くキー |
+|---|---|
+| `if (cond) Widget(...)` / `if cond { View() }` / `.opacity(0)` | `show_if` |
+| `Visibility` / `if (x) ... else ...` の片側だけ描く | `show_if` |
+| `onPressed: cond ? f : null` / `.disabled(!cond)` / `enabled:` | `enable_if` |
+| `.opacity(cond ? 1.0 : 0.4)` と `.disabled` の併用 | `enable_if`（不透明度も本文に書く） |
+
+**常に表示・常に活性の要素には書かない。** 全要素に条件を書くと、本当に条件付きの要素が埋もれる。
+条件の文言はコードの式そのままではなく、**読み手が判断できる日本語**にする
+（`!wariModel.isRoomOwner` → 「オーナーのみ操作できる」）。
+
+図の側で非活性を見せたいときは、そのノードに `disabled: true` を足す（不透明度が落ちる）。
+
 ## 状態と分岐の扱い
 
 コードは複数の状態を持つが、**1枚の図は1つの状態しか描けない**。
@@ -37,7 +67,8 @@
 | `ListTile` | `list.items` の1件 | `leading` / `title` / `subtitle` / `trailing` がそのまま対応 |
 | `ListView.builder` / `ListView.separated` | `list` | `count: 3` |
 | `Image` / `CachedNetworkImage` / `Map` 系 | `image` | `label` に「地図」「写真」など何が入るかを書く |
-| `Icon` | `icon`、または親ノードの一部 | 単独で置かれているときだけ `icon` にする |
+| `Icon(Icons.settings)` | `icon` の `name`（`settings`） | `Icons.*` の名前をそのまま書けばエイリアスで解決される |
+| `IconButton` | `appbar.actions` の `{"icon": "..."}`、または `button` の `icon` | |
 | `CircleAvatar` | `avatar` | |
 | `Chip` / `FilterChip` / `ChoiceChip` の並び | `chips` | |
 | `TabBar` | `tabs` | |
@@ -69,6 +100,7 @@
 | `NavigationLink` の行 | `list.items` に `trailing: ">"` |
 | `Toggle` | `toggle` |
 | `Picker(.segmented)` | `segmented` |
+| `Image(systemName: "gear")` | `icon` の `name`（`gear`） |
 | `Image` / `AsyncImage` / `Map` | `image` |
 | `GroupBox` / `.background(...).cornerRadius(...)` | `card` |
 | `.sheet` | `overlay` (`sheet`) |
@@ -83,7 +115,10 @@ Storyboard・xib は XML なので、`<label>` `<button>` `<textField>` `<tableV
 
 ## やらないこと
 
-- 実際の色・影・フォントを再現しない。`accent` に1色入れる以外はグレースケールに保つ
+- 影・グラデーション・カスタムフォントを再現しない
 - ピクセル単位の余白の再現をしない。`gap` の既定に任せる
-- アイコンの形を描かない。`icon` ノードは置き場所とラベルだけ
+- アイコンを厳密に再現しない。収録の線画で近いものを当て、無ければ角丸の面で済ませる
 - 1画面に載っていないものを描き足さない。コードに無い要素を「あった方が自然だから」と足さない
+
+色は例外的に、**ボタンなど「色が意味を持つ要素」だけ** `bg` / `fg` で指定してよい
+（削除＝赤、主操作＝アクセント色など）。背景全体や文字色まで塗り始めるとモックになる。

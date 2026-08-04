@@ -12,6 +12,7 @@ import argparse
 import os
 import sys
 
+from icons import draw_icon, has_icon
 from sketch_core import (SVG, TYPO, ellipsize, load_spec, load_theme, text_width,
                          wrap_text, write_svg)
 
@@ -221,9 +222,25 @@ def chip_rows(n, w):
 
 # ==================================================================== 描画
 
+def icon_or_box(svg, name, cx, cy, size, color, ctx):
+    """アイコン名なら線画で描く。未知の名前は角丸の面で代用し警告を出す。"""
+    if name and draw_icon(svg, name, cx, cy, size, color):
+        return
+    th = ctx["th"]
+    svg.rect(cx - size / 2, cy - size / 2, size, size, th["fill"], th["line"],
+             1.1, r=size * 0.22)
+    if name:
+        ctx["warn"].append(f"未収録のアイコン名: {name}（角丸の面で代用しました）")
+
+
 def draw(svg, n, x, y, w, h, ctx):
     t = n.get("type", "text")
+    dim = n.get("disabled")
+    if dim:
+        svg.gopen('opacity="0.42"')
     DRAW[t](svg, n, x, y, w, h, ctx)
+    if dim:
+        svg.gclose()
     if n.get("id"):
         ctx["rects"][n["id"]] = (x, y, w, h)
 
@@ -267,23 +284,49 @@ def d_button(svg, n, x, y, w, h, ctx):
     v = n.get("variant", "filled")
     bw = float(n["w"]) if "w" in n else w
     label = n.get("label", "ボタン")
-    size = 12.5
+    size = float(n.get("font_size", 12.5))
+    align = n.get("align", "center")
+    # 形：rounded（既定）/ pill（左右が半円）/ square（角なし）
+    shape = n.get("shape", "rounded")
+    r = {"pill": h / 2, "square": 0, "rounded": float(n.get("radius", 8))}.get(
+        shape, float(n.get("radius", 8)))
+
     if v == "text":
-        svg.text(x + (bw / 2 if n.get("align", "center") == "center" else 0),
-                 base(y, size) + 10, label, size, th["accent"],
-                 "middle" if n.get("align", "center") == "center" else "start", "600")
-        return
-    if v == "filled":
-        svg.rect(x, y, bw, h, th["accent"], r=8)
-        fg = "#ffffff"
+        bg, border, fg = None, None, n.get("fg") or th["accent"]
+    elif v == "filled":
+        bg = n.get("bg") or th["accent"]
+        border = n.get("border")
+        fg = n.get("fg") or "#ffffff"
     elif v == "danger":
-        svg.rect(x, y, bw, h, th["paper"], th["callout"], 1.4, r=8)
-        fg = th["callout"]
+        bg = n.get("bg") or th["paper"]
+        border = n.get("border") or th["callout"]
+        fg = n.get("fg") or th["callout"]
     else:  # outlined
-        svg.rect(x, y, bw, h, th["paper"], th["accent"], 1.4, r=8)
-        fg = th["accent"]
-    svg.text(x + bw / 2, base(y, size) + (h - size * 1.2) / 2,
-             ellipsize(label, size, bw - 16), size, fg, "middle", "600")
+        bg = n.get("bg") or th["paper"]
+        border = n.get("border") or th["accent"]
+        fg = n.get("fg") or th["accent"]
+    if bg is not None:
+        svg.rect(x, y, bw, h, bg, border, 1.4, r=r)
+
+    ic = n.get("icon")
+    isz = min(h - 16, 17)
+    gap = 6 if ic else 0
+    pad = (8 if ic else 12) if v != "text" else 0
+    avail = bw - pad * 2 - (isz + gap if ic else 0)
+    label = ellipsize(label, size, avail)
+    lw = text_width(label, size)
+    total = lw + (isz + gap if ic else 0)
+    if align == "center":
+        sx = x + (bw - total) / 2
+    elif align == "right":
+        sx = x + bw - pad - total
+    else:
+        sx = x + pad
+    cy = y + h / 2
+    if ic:
+        icon_or_box(svg, ic, sx + isz / 2, cy, isz, fg, ctx)
+        sx += isz + gap
+    svg.text(sx, cy + size * 0.36, label, size, fg, "start", n.get("weight", "600"))
 
 
 def d_field(svg, n, x, y, w, h, ctx):
@@ -336,9 +379,11 @@ def d_list(svg, n, x, y, w, h, ctx):
             elif k == "check":
                 svg.rect(x + 3, cy + rh / 2 - 8, 16, 16, th["paper"], th["line"],
                          1.3, r=4)
+            elif k == "radio":
+                svg.circle(x + 11, cy + rh / 2, 8.5, th["paper"], th["line"], 1.3)
             else:
-                svg.rect(x + 2, cy + rh / 2 - 11, 22, 22, th["fill2"], th["line"],
-                         1.1, r=5)
+                icon_or_box(svg, k, x + 13, cy + rh / 2, 22,
+                            it.get("leading_color") or th["soft"], ctx)
             tx = x + 36
         trail_w = 0
         if it.get("trailing"):
@@ -549,10 +594,11 @@ def d_avatar(svg, n, x, y, w, h, ctx):
 
 
 def d_icon(svg, n, x, y, w, h, ctx):
-    """アイコンは形を描かず、角丸の面＋ラベルで「ここにアイコン」を示す。"""
+    """name を指定すると線画で描く。未収録・未指定なら角丸の面で代用する。"""
     th = ctx["th"]
     s = float(n.get("size", 26))
-    svg.rect(x, y, s, s, th["fill"], th["line"], 1.1, r=6)
+    icon_or_box(svg, n.get("name"), x + s / 2, y + s / 2, s,
+                col_of(n, th, "ink"), ctx)
     if n.get("label"):
         svg.text(x + s + 6, y + s / 2 + 4, n["label"], 11, th["soft"])
 
@@ -601,31 +647,31 @@ def draw_appbar(svg, ab, x, y, w, ctx):
     svg.line(x, y + h, x + w, y + h, th["line_soft"], 1.1)
     tx = x + 12
     if ab.get("leading"):
-        k = ab["leading"]
-        if k in ("back", "<"):
-            svg.path(f"M{x + 18:.1f},{y + h / 2 - 5:.1f} l-5,5 l5,5",
-                     stroke=th["ink"], sw=1.6)
-        elif k in ("menu", "="):
-            for i in range(3):
-                svg.line(x + 12, y + h / 2 - 5 + i * 5, x + 26,
-                         y + h / 2 - 5 + i * 5, th["ink"], 1.5, cap="round")
-        elif k in ("close", "x"):
-            svg.line(x + 13, y + h / 2 - 5, x + 23, y + h / 2 + 5, th["ink"], 1.6,
-                     cap="round")
-            svg.line(x + 23, y + h / 2 - 5, x + 13, y + h / 2 + 5, th["ink"], 1.6,
-                     cap="round")
-        tx = x + 34
-    acts = ab.get("actions", [])
+        k = ab["leading"] if isinstance(ab["leading"], str) else \
+            ab["leading"].get("icon", "chevron-left")
+        icon_or_box(svg, k, x + 20, y + h / 2, 20, th["ink"], ctx)
+        if isinstance(ab["leading"], dict) and ab["leading"].get("id"):
+            ctx["rects"][ab["leading"]["id"]] = (x + 6, y + h / 2 - 14, 28, 28)
+        tx = x + 36
     ax = x + w - 12
-    for a in reversed(acts):
-        aw = text_width(a, 11.5) + 4 if len(a) > 1 else 22
-        if len(a) > 1:
-            svg.text(ax, y + h / 2 + 4, a, 11.5, th["accent"], "end", "600")
+    for a in reversed(ab.get("actions", [])):
+        # 文字列 → 1文字ならアイコン扱い、それ以上はテキストボタン。
+        # {"icon": "...", "id": "..."} / {"label": "...", "id": "..."} も可。
+        a = a if isinstance(a, dict) else (
+            {"icon": a} if (len(a) <= 2 or has_icon(a)) else {"label": a})
+        if a.get("label"):
+            aw = text_width(a["label"], 11.5) + 4
+            svg.text(ax, y + h / 2 + 4, a["label"], 11.5,
+                     a.get("fg") or th["accent"], "end", "600")
+            box = (ax - aw, y + h / 2 - 12, aw, 24)
             ax -= aw + 10
         else:
-            svg.rect(ax - 22, y + h / 2 - 11, 22, 22, th["fill2"], th["line"], 1.0,
-                     r=5)
+            icon_or_box(svg, a.get("icon"), ax - 11, y + h / 2, 20,
+                        a.get("fg") or th["ink"], ctx)
+            box = (ax - 24, y + h / 2 - 13, 26, 26)
             ax -= 30
+        if a.get("id"):
+            ctx["rects"][a["id"]] = box
     title = ab.get("title", "")
     align = ab.get("align", "left")
     avail = (ax - tx) if align == "left" else w - 80
@@ -663,16 +709,22 @@ def draw_bottom(svg, b, x, y, w, ctx):
         if items:
             tw = w / len(items)
             for i, s in enumerate(items):
+                it = s if isinstance(s, dict) else {"label": s}
                 on = (i == active)
                 cx = x + tw * i + tw / 2
-                svg.rect(cx - 9, top + 10, 18, 18,
-                         th["accent_soft"] if on else th["fill2"],
-                         th["accent"] if on else th["line"], 1.1, r=5)
-                svg.text(cx, top + 42, ellipsize(s, 9.5, tw - 4), 9.5,
-                         th["accent"] if on else th["soft"], "middle",
-                         "700" if on else "400")
-                if b.get("ids") and i < len(b["ids"]) and b["ids"][i]:
-                    ctx["rects"][b["ids"][i]] = (x + tw * i, top, tw, h)
+                fg = th["accent"] if on else th["soft"]
+                if it.get("icon"):
+                    icon_or_box(svg, it["icon"], cx, top + 19, 20, fg, ctx)
+                else:
+                    svg.rect(cx - 9, top + 10, 18, 18,
+                             th["accent_soft"] if on else th["fill2"],
+                             th["accent"] if on else th["line"], 1.1, r=5)
+                svg.text(cx, top + 42, ellipsize(it.get("label", ""), 9.5, tw - 4),
+                         9.5, fg, "middle", "700" if on else "400")
+                nid = it.get("id") or (b["ids"][i] if b.get("ids")
+                                       and i < len(b["ids"]) else None)
+                if nid:
+                    ctx["rects"][nid] = (x + tw * i, top, tw, h)
     else:  # buttons
         kids = b.get("children", [])
         inner = w - PAD * 2
@@ -792,13 +844,13 @@ def draw_screen(svg, sc, x, y, dev, ctx):
         draw_bottom(svg, sc["bottom"], ix, iy + ih, iw, ctx)
 
     if sc.get("fab"):
-        f = sc["fab"]
+        f = sc["fab"] if isinstance(sc["fab"], dict) else {}
         r = 22
         cx, cy = ix + iw - 22 - r, iy + ih - bottom_h - 18 - r
-        svg.circle(cx, cy, r, th["accent"])
-        svg.line(cx - 8, cy, cx + 8, cy, "#ffffff", 2.0, cap="round")
-        svg.line(cx, cy - 8, cx, cy + 8, "#ffffff", 2.0, cap="round")
-        if isinstance(f, dict) and f.get("id"):
+        svg.circle(cx, cy, r, f.get("bg") or th["accent"])
+        icon_or_box(svg, f.get("icon", "plus"), cx, cy, 22,
+                    f.get("fg") or "#ffffff", ctx)
+        if f.get("id"):
             ctx["rects"][f["id"]] = (cx - r, cy - r, r * 2, r * 2)
 
     if sc.get("overlay"):
@@ -843,33 +895,90 @@ def draw_callouts(svg, anns, ctx, fx, fy, fw, fh):
         else:
             gx, mx, inner = fx - 20, fx - 8, 10
         for a, ex, sy, by in items:
+            # 遷移（to つき）は色を変えて区別する
+            col = th["nav"] if a.get("to") else th["callout"]
             svg.path(f"M{ex:.1f},{sy:.1f} H{mx:.1f} V{by:.1f} H{gx + inner:.1f}",
-                     stroke=th["callout"], sw=1.0)
-            svg.circle(ex, sy, 2.0, th["callout"])
-            svg.circle(gx, by, 9.5, th["callout"])
+                     stroke=col, sw=1.0)
+            svg.circle(ex, sy, 2.0, col)
+            if a.get("to"):
+                svg.rect(gx - 9.5, by - 9.5, 19, 19, col, r=5)
+            else:
+                svg.circle(gx, by, 9.5, col)
             svg.text(gx, by + 3.8, str(a["n"]), 11, "#ffffff", "middle", "700")
 
 
 def legend_height(anns, w):
     h = 0.0
     for a in anns:
-        h += 15.5 * len(wrap_text(a.get("text", ""), 10.5, w - 22)) + 5
+        h += 15.5 * len(wrap_text(legend_text(a), 10.5, w - 22)) + 5
     return h
+
+
+def legend_text(a):
+    return (f"→ {a['to']}：{a.get('text', '')}" if a.get("to")
+            else a.get("text", ""))
 
 
 def draw_legend(svg, anns, x, y, w, ctx):
     th = ctx["th"]
     cy = y
     for a in anns:
-        svg.circle(x + 8, cy + 7, 7.5, th["callout"])
+        col = th["nav"] if a.get("to") else th["callout"]
+        if a.get("to"):
+            svg.rect(x + 0.5, cy, 15, 15, col, r=4)
+        else:
+            svg.circle(x + 8, cy + 7, 7.5, col)
         svg.text(x + 8, cy + 10.5, str(a["n"]), 9, "#ffffff", "middle", "700")
-        for i, ln in enumerate(wrap_text(a.get("text", ""), 10.5, w - 22)):
+        lines = wrap_text(legend_text(a), 10.5, w - 22)
+        for i, ln in enumerate(lines):
             svg.text(x + 22, cy + 11 + i * 15.5, ln, 10.5, th["ink"])
-        cy += 15.5 * len(wrap_text(a.get("text", ""), 10.5, w - 22)) + 5
+        cy += 15.5 * len(lines) + 5
     return cy - y
 
 
 # ============================================================== キャンバス
+
+def walk_nodes(node, out):
+    """screen 以下のノードを再帰的に集める（条件の抽出用）。"""
+    if isinstance(node, dict):
+        out.append(node)
+        if isinstance(node.get("leading"), dict):
+            out.append(node["leading"])
+        for k in ("children", "body", "items", "actions"):
+            for c in node.get(k, []) or []:
+                walk_nodes(c, out)
+    elif isinstance(node, list):
+        for c in node:
+            walk_nodes(c, out)
+    return out
+
+
+def conditions_of(sc):
+    """表示条件・活性条件が書かれた要素を拾う。
+
+    `show_if` … その条件を満たすときだけ表示される
+    `enable_if` … 表示はされるが、その条件を満たさないと非活性
+    """
+    rows = []
+    seen = set()
+    for n in walk_nodes(sc.get("body", []), []) + \
+            walk_nodes([sc.get("appbar"), sc.get("bottom"), sc.get("overlay")], []):
+        if not isinstance(n, dict):
+            continue
+        if not (n.get("show_if") or n.get("enable_if")):
+            continue
+        key = id(n)
+        if key in seen:
+            continue
+        seen.add(key)
+        name = (n.get("id") or n.get("label") or n.get("title")
+                or n.get("text") or n.get("icon") or n.get("type", ""))
+        rows.append((name, n.get("show_if", "—"), n.get("enable_if", "—")))
+    for a in sc.get("actions_cond", []):
+        rows.append((a.get("target", ""), a.get("show_if", "—"),
+                     a.get("enable_if", "—")))
+    return rows
+
 
 def write_markdown(spec, path, svg_name):
     """図に載せない文言（見出し・キャプション・凡例・注記）を Markdown に書き出す。"""
@@ -897,10 +1006,28 @@ def write_markdown(spec, path, svg_name):
             L.append("")
         anns = sc.get("annotations", [])
         if anns:
-            L.append("| No. | 対象 | 説明 |")
-            L.append("|---|---|---|")
+            nav = any(a.get("to") for a in anns)
+            if nav:
+                L.append("| No. | 対象 | 遷移先 | 説明 |")
+                L.append("|---|---|---|---|")
+            else:
+                L.append("| No. | 対象 | 説明 |")
+                L.append("|---|---|---|")
             for a in anns:
-                L.append(f"| {a['n']} | `{a.get('target', '')}` | {a.get('text', '')} |")
+                cells = [str(a["n"]), f"`{a.get('target', '')}`"]
+                if nav:
+                    cells.append(a.get("to", "—"))
+                cells.append(a.get("text", ""))
+                L.append("| " + " | ".join(cells) + " |")
+            L.append("")
+        conds = conditions_of(sc)
+        if conds:
+            L.append("**表示・活性条件**")
+            L.append("")
+            L.append("| 対象 | 表示条件 | 活性条件 |")
+            L.append("|---|---|---|")
+            for name, show, enable in conds:
+                L.append(f"| {name} | {show} | {enable} |")
             L.append("")
     if spec.get("notes"):
         L.append("## 注記")

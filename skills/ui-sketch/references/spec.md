@@ -17,7 +17,8 @@ python3 scripts/render_sketch.py spec.json -o out.svg [--md [out.md]]
 | `name` | 枠の上 | `##` 見出し |
 | `arrow` | 矢印のラベル | 「前の画面からの遷移」の行（矢印は図に残る） |
 | `caption` | 枠の下 | 見出し直下の本文 |
-| `annotations` | バッジ＋枠下の凡例 | バッジは図に残り、本文は No./対象/説明の表 |
+| `annotations` | バッジ＋枠下の凡例 | バッジは図に残り、本文は No./対象/遷移先/説明の表 |
+| `show_if` / `enable_if` | （図には出ない） | 「表示・活性条件」の表 |
 | `notes` | 図の最下部 | 「注記」の箇条書き |
 
 ## トップレベル
@@ -78,11 +79,20 @@ python3 scripts/render_sketch.py spec.json -o out.svg [--md [out.md]]
 
 すべてのノードは `type` が必須。`id` を付けると `annotations` の `target` に指定できる。
 
+どのノードにも次の共通キーを付けられる。
+
+| キー | 効果 |
+|---|---|
+| `id` | `annotations` の `target` から参照できる |
+| `disabled` | 不透明度 42% で描く（非活性の見た目） |
+| `show_if` | **図には出ないが Markdown の「表示・活性条件」表に載る。**条件付きで表示/非表示になる要素にだけ書く |
+| `enable_if` | 同上。条件を満たさないと非活性になる要素に書く |
+
 | type | 主なキー | 描かれるもの |
 |---|---|---|
 | `text` | `text`, `variant`(`h1`/`h2`/`body`/`label`/`caption`), `align`, `color`, `max_lines` | 文字。折り返しは自動 |
 | `filler` | `lines`, `last` | 文言未確定の段落を表すグレーのバー |
-| `button` | `label`, `variant`(`filled`/`outlined`/`text`/`danger`), `w`, `align` | ボタン。既定は幅いっぱい |
+| `button` | 下記 | ボタン。既定は幅いっぱい |
 | `field` | `label`, `placeholder`, `value`, `trailing`, `icon`(`search`), `box_h` | 入力欄。`value` があれば入力済みの表示 |
 | `image` | `h`, `label` | 対角線入りの画像・図の領域 |
 | `list` | `items[]`（`title`,`subtitle`,`leading`,`trailing`,`id`）または `count`, `dividers` | 一覧。`count` だけ渡すと中身なしの行になる |
@@ -103,12 +113,47 @@ python3 scripts/render_sketch.py spec.json -o out.svg [--md [out.md]]
 | `dots` | `count`, `active`, `align` | ページインジケータ（PageView / TabView のドット） |
 | `spacer` | `h` または `flex: true` | 余白。`flex` は残り全部を埋める |
 
-`list` の `leading` は `avatar` / `check` / それ以外（角丸の箱）。`trailing` に `">"` を入れると矢印になる。
+`list` の `leading` は `avatar` / `check` / `radio` / **アイコン名**。`trailing` に `">"` を入れると矢印になる。
+
+### button の指定
+
+```json
+{ "type": "button", "label": "記録", "variant": "filled", "icon": "plus-box",
+  "shape": "pill", "bg": "#d64545", "fg": "#ffffff", "align": "center" }
+```
+
+| キー | 値 | 既定 |
+|---|---|---|
+| `variant` | `filled` / `outlined` / `text` / `danger` | `filled` |
+| `shape` | `rounded` / `pill`（左右が半円） / `square` | `rounded` |
+| `radius` | `rounded` のときの角丸（px） | 8 |
+| `align` | `center` / `left` / `right`（ラベルの寄せ） | `center` |
+| `bg` / `fg` / `border` | 色を直接指定（16進）。グラデーションは非対応 | テーマ由来 |
+| `icon` | アイコン名。ラベルの左に入る | なし |
+| `w` | 幅（px）。省略時は親の幅いっぱい | 親幅 |
+| `font_size` / `weight` | 文字サイズ・太さ | 12.5 / `600` |
+
+### アイコン
+
+`icon` ノード、`button.icon`、`list.leading`、`appbar.leading` / `appbar.actions`、
+`bottom`(nav) の `items`、`fab.icon` でアイコン名を指定できる。
+
+```json
+{ "type": "icon", "name": "cog", "size": 26, "label": "設定" }
+{ "leading": "account-plus", "title": "メンバーの設定" }
+"actions": [{ "icon": "share-variant", "id": "share" }, { "label": "保存" }]
+```
+
+- 名前は **MDI のケバブケース**（`cog`, `share-variant`, `map-marker` …）が正
+- **SF Symbols（`square.and.arrow.up`, `person.crop.circle`）と Flutter の `Icons.*`（`check_circle_outline`）はそのまま書いてよい。**エイリアスで MDI 名に寄せる。`_outline` / `.fill` などの語尾は無視される
+- 収録は約60個。未収録の名前は角丸の面で代用し、`⚠️` で名前を知らせる。収録一覧は `scripts/icons.py` の `ICONS`
+- `appbar.actions` の文字列は、アイコン名として解決できればアイコン、できなければテキストボタンになる
 
 ## annotations
 
 ```json
 { "n": 1, "target": "amount", "text": "数値のみ。3桁ごとに区切る。", "side": "right" }
+{ "n": 2, "target": "submit", "to": "確認ダイアログ", "text": "押すと確認へ。" }
 ```
 
 - `target` は同じ画面内のノードの `id`。見つからないとエラーで止まる
@@ -116,6 +161,9 @@ python3 scripts/render_sketch.py spec.json -o out.svg [--md [out.md]]
 - 番号が近すぎるときは自動で下にずらす
 - `side` は `right`（既定）か `left`。引き出し線は要素の端から水平に出るので、
   **`row` の左側の要素に右向きの線を引くと右隣を横切る**。その場合は `side: "left"` にする
+- **`to` を書くと「画面遷移」扱いになり、バッジが丸（赤）から四角（緑）に変わる。**
+  Markdown の表にも「遷移先」列が増える。**別画面・シート・ダイアログへ移る導線には必ず `to` を付ける**
+- 1つの要素に複数の番号を振ってよい（同じ `target` を複数の注釈から指せる）
 
 ## 端末サイズ
 

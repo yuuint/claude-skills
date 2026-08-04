@@ -23,7 +23,8 @@ THEME = {
     "warn_soft": "#fbf1de",
     "paper": "#ffffff",
     "canvas": "#ffffff",
-    "callout": "#d1483b",    # 引き出し線・番号
+    "callout": "#d1483b",    # 引き出し線・番号（説明）
+    "nav": "#2b7a6f",        # 引き出し線・番号（画面遷移）
     "font": "-apple-system, BlinkMacSystemFont, 'Hiragino Sans', "
             "'Noto Sans JP', 'Yu Gothic', 'Segoe UI', sans-serif",
 }
