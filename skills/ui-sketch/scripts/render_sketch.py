@@ -92,12 +92,27 @@ def m_image(n, w, ctx):
     return float(n.get("h", 130))
 
 
+def list_row(it, w, max_lines=2):
+    """一覧の 1 行分の寸法を返す: (行高, 本文の左オフセット, 右端の予約幅, subtitle の行)。
+
+    subtitle は実機の一覧行と同じく折り返す（既定 2 行まで）。
+    1 行に押し込んで … で切ると、実際の文言を載せる意味がなくなる。
+    """
+    tx_off = 36 if it.get("leading") else 0
+    trail_w = 0
+    if it.get("trailing") is not None:
+        tl = str(it["trailing"])
+        trail_w = 18 if tl == ">" else text_width(tl, 11.5) + 10
+    avail = w - tx_off - trail_w
+    subs = (wrap_text(str(it["subtitle"]), 11, avail, max_lines)
+            if it.get("subtitle") else [])
+    return (44 if not subs else 40 + 16 * len(subs)), tx_off, trail_w, subs, avail
+
+
 def m_list(n, w, ctx):
     items = n.get("items") or [{}] * int(n.get("count", 3))
-    h = 0.0
-    for it in items:
-        h += 56 if it.get("subtitle") else 44
-    return h
+    ml = int(n.get("subtitle_lines", 2))
+    return sum(list_row(it, w, ml)[0] for it in items)
 
 
 def m_card(n, w, ctx):
@@ -119,6 +134,9 @@ def m_column(n, w, ctx):
 
 
 def m_chips(n, w, ctx):
+    if n.get("variant") == "icon":
+        rows = ichip_rows(n, w)
+        return len(rows) * ICHIP_ROW + (len(rows) - 1) * 6
     rows, _ = chip_rows(n, w)
     return len(rows) * 26 + (len(rows) - 1) * 6
 
@@ -204,12 +222,30 @@ def row_widths(n, w):
     return out
 
 
+def chip_items(n):
+    """chips の items を {label, icon} に正規化する。"""
+    out = []
+    for it in n.get("items", []):
+        out.append({"label": str(it)} if not isinstance(it, dict) else it)
+    return out
+
+
+def chip_is_active(n, i, it):
+    """active はインデックス／ラベル、または複数選択のときその配列。"""
+    a = n.get("active")
+    if a is None:
+        return False
+    keys = a if isinstance(a, list) else [a]
+    return i in keys or it.get("label") in keys
+
+
 def chip_rows(n, w):
     """chips を行に詰める。戻り値: (行ごとのラベル一覧, ラベル幅)"""
     size = TYPO["label"][0]
     widths = {}
     rows, cur, cw = [], [], 0.0
     for s in n.get("items", []):
+        s = s if isinstance(s, str) else s.get("label", "")
         cwi = text_width(s, size) + 22
         widths[s] = cwi
         if cur and cw + cwi > w:
@@ -220,6 +256,25 @@ def chip_rows(n, w):
     if cur:
         rows.append(cur)
     return rows or [[]], widths
+
+
+# 円形アイコンチップ（カテゴリ選択・メンバー選択など、横に丸が並ぶ UI）
+ICHIP_D = 42      # 丸の直径
+ICHIP_GAP = 8
+ICHIP_ROW = 60    # 丸 + ラベル1行
+
+
+def ichip_rows(n, w):
+    """variant:"icon" の chips を行に詰める。
+
+    scroll: true のときは折り返さず 1 行（実機が横スクロールする列の見た目）。
+    """
+    items = chip_items(n)
+    if n.get("scroll"):
+        return [items] if items else [[]]
+    step = ICHIP_D + ICHIP_GAP
+    per = max(int((w + ICHIP_GAP) // step), 1)
+    return [items[i:i + per] for i in range(0, len(items), per)] or [[]]
 
 
 # ==================================================================== 描画
@@ -268,8 +323,10 @@ def d_text(svg, n, x, y, w, h, ctx):
     align = n.get("align", "left")
     anchor = {"left": "start", "center": "middle", "right": "end"}[align]
     ax = {"left": x, "center": x + w / 2, "right": x + w}[align]
+    strike = bool(n.get("strike"))
     for i, ln in enumerate(wrap_text(n.get("text", ""), size, w, n.get("max_lines"))):
-        svg.text(ax, base(y, size) + i * lh, ln, size, col_of(n, th), anchor, weight)
+        svg.text(ax, base(y, size) + i * lh, ln, size, col_of(n, th), anchor,
+                 weight, strike=strike)
 
 
 def d_filler(svg, n, x, y, w, h, ctx):
@@ -370,9 +427,10 @@ def d_image(svg, n, x, y, w, h, ctx):
 def d_list(svg, n, x, y, w, h, ctx):
     th = ctx["th"]
     items = n.get("items") or [{}] * int(n.get("count", 3))
+    ml = int(n.get("subtitle_lines", 2))
     cy = y
     for i, it in enumerate(items):
-        rh = 56 if it.get("subtitle") else 44
+        rh, _, _, subs, _ = list_row(it, w, ml)
         tx = x
         if it.get("leading"):
             k = it["leading"]
@@ -401,12 +459,11 @@ def d_list(svg, n, x, y, w, h, ctx):
         avail = w - (tx - x) - trail_w
         title = it.get("title")
         if title:
-            ty = base(cy, 12.5) + (12 if it.get("subtitle") else (rh - 15) / 2)
+            ty = base(cy, 12.5) + (12 if subs else (rh - 15) / 2)
             svg.text(tx, ty, ellipsize(title, 12.5, avail), 12.5, th["ink"],
                      weight="600")
-            if it.get("subtitle"):
-                svg.text(tx, ty + 17, ellipsize(it["subtitle"], 11, avail), 11,
-                         th["soft"])
+            for j, ln in enumerate(subs):
+                svg.text(tx, ty + 17 + j * 15, ln, 11, th["soft"])
         else:
             svg.rect(tx, cy + rh / 2 - 9, min(avail * 0.62, avail), 7,
                      th["fill2"], r=3.5)
@@ -422,11 +479,21 @@ def d_list(svg, n, x, y, w, h, ctx):
 def d_card(svg, n, x, y, w, h, ctx):
     th = ctx["th"]
     p = float(n.get("pad", 12))
-    svg.rect(x, y, w, h, th["paper"], th["line"], 1.2, r=10)
+    # bg を塗ったカードは「押せる／目立たせている」ことが意味を持つ場合に使う
+    bg = n.get("bg")
+    svg.rect(x, y, w, h, bg or th["paper"], None if bg else th["line"],
+             0 if bg else 1.2, r=10)
     cy = y + p
+    fg = n.get("fg")
     if n.get("title"):
-        svg.text(x + p, base(cy, 12.5), n["title"], 12.5, th["ink"], weight="700")
+        svg.text(x + p, base(cy, 12.5), n["title"], 12.5, fg or th["ink"],
+                 weight="700")
         cy += 22
+    if fg:
+        # 中の文字色をまとめて上書きする（1枚のカードだけ反転する用途）
+        th = dict(th)
+        th["ink"] = th["soft"] = fg
+        ctx = dict(ctx, th=th)
     draw_column(svg, n.get("children", []), x + p, cy, w - p * 2, ctx,
                 n.get("gap", 10))
 
@@ -448,8 +515,50 @@ def d_column(svg, n, x, y, w, h, ctx):
     draw_column(svg, n.get("children", []), x, y, w, ctx, n.get("gap", GAP))
 
 
+def d_icon_chips(svg, n, x, y, w, ctx):
+    """丸 + ラベルのチップを横に並べる（カテゴリ・メンバーの選択 UI）。"""
+    th = ctx["th"]
+    r = ICHIP_D / 2
+    on_col = n.get("active_color") or th["accent"]
+    rows = ichip_rows(n, w)
+    clipped = bool(n.get("scroll"))
+    if clipped:
+        # 横スクロールする列は右端で切って「まだ続く」ことを見せる
+        cid = f"h{ctx['seq']}"
+        ctx["seq"] += 1
+        svg.clip(cid, x, y - 2, w, ICHIP_ROW + 4)
+        svg.gopen(f'clip-path="url(#{cid})"')
+    i = 0
+    cy = y
+    for row in rows:
+        cx = x + r
+        for it in row:
+            on = chip_is_active(n, i, it)
+            fill = it.get("color") or (on_col if on else th["faint"])
+            svg.circle(cx, cy + r, r, fill)
+            if it.get("icon"):
+                icon_or_box(svg, it["icon"], cx, cy + r - 4, 17, "#ffffff", ctx)
+                svg.text(cx, cy + r + 13, ellipsize(it.get("label", ""), 8.5,
+                         ICHIP_D), 8.5, "#ffffff", "middle", "600")
+            else:
+                svg.text(cx, cy + r + 4, ellipsize(it.get("label", ""), 10,
+                         ICHIP_D - 4), 10, "#ffffff", "middle", "600")
+            if it.get("id"):
+                ctx["rects"][it["id"]] = (cx - r, cy, ICHIP_D, ICHIP_D)
+            cx += ICHIP_D + ICHIP_GAP
+            i += 1
+            if clipped and cx - r > x + w:
+                break
+        cy += ICHIP_ROW + 6
+    if clipped:
+        svg.gclose()
+
+
 def d_chips(svg, n, x, y, w, h, ctx):
     th = ctx["th"]
+    if n.get("variant") == "icon":
+        d_icon_chips(svg, n, x, y, w, ctx)
+        return
     rows, widths = chip_rows(n, w)
     active = n.get("active")
     cy = y
@@ -648,13 +757,17 @@ def draw_appbar(svg, ab, x, y, w, ctx):
     svg.rect(x, y, w, h, th["fill"])
     svg.line(x, y + h, x + w, y + h, th["line_soft"], 1.1)
     tx = x + 12
-    if ab.get("leading"):
-        k = ab["leading"] if isinstance(ab["leading"], str) else \
-            ab["leading"].get("icon", "chevron-left")
-        icon_or_box(svg, k, x + 20, y + h / 2, 20, th["ink"], ctx)
-        if isinstance(ab["leading"], dict) and ab["leading"].get("id"):
-            ctx["rects"][ab["leading"]["id"]] = (x + 6, y + h / 2 - 14, 28, 28)
-        tx = x + 36
+    # leading は配列も可（システムの戻る + 独自ボタン、という並びは実アプリで多い）
+    leads = ab.get("leading")
+    leads = [] if not leads else (leads if isinstance(leads, list) else [leads])
+    lx = x + 20
+    for ld in leads:
+        k = ld if isinstance(ld, str) else ld.get("icon", "chevron-left")
+        icon_or_box(svg, k, lx, y + h / 2, 20, th["ink"], ctx)
+        if isinstance(ld, dict) and ld.get("id"):
+            ctx["rects"][ld["id"]] = (lx - 14, y + h / 2 - 14, 28, 28)
+        lx += 28
+        tx = lx + 8
     ax = x + w - 12
     for a in reversed(ab.get("actions", [])):
         # 文字列 → 1文字ならアイコン扱い、それ以上はテキストボタン。
@@ -676,6 +789,15 @@ def draw_appbar(svg, ab, x, y, w, ctx):
             ctx["rects"][a["id"]] = box
     title = ab.get("title", "")
     align = ab.get("align", "left")
+    # large: iOS の .navigationTitle 既定 / Material の large app bar。
+    # ツールバーの下に大きな見出しが1行分ぶら下がる。
+    if ab.get("title_style") == "large":
+        lh = float(ab.get("title_h", 40))
+        svg.text(x + PAD, y + h + lh * 0.72, ellipsize(title, 23, w - PAD * 2),
+                 23, th["ink"], weight="700")
+        if ab.get("id"):
+            ctx["rects"][ab["id"]] = (x, y, w, h + lh)
+        return h + lh
     avail = (ax - tx) if align == "left" else w - 80
     if align == "center":
         svg.text(x + w / 2, y + h / 2 + 5, ellipsize(title, 13.5, avail), 13.5,
@@ -838,9 +960,16 @@ def draw_screen(svg, sc, x, y, dev, ctx):
     draw_column(svg, body, ix + PAD, body_top, inner, ctx,
                 sc.get("gap", GAP), avail=body_h)
     svg.gclose()
-    if need > body_h + 1 and not sc.get("scroll"):
+    # scroll: true でも黙らせない。下端でちょうど要素が半分に切れると
+    # 「スクロールで続く」ではなく描画崩れに見えるので、必ず px 数を知らせる。
+    if need > body_h + 1:
+        over = need - body_h
+        nm = sc.get("name") or "画面"
         ctx["warn"].append(
-            f"{sc.get('name') or '画面'}: 本文が {need - body_h:.0f}px はみ出しています"
+            f"{nm}: 本文が {over:.0f}px 収まらず下端で切れています"
+            "（scroll 指定済み。最後の要素が途中で切れていないか目視する）"
+            if sc.get("scroll") else
+            f"{nm}: 本文が {over:.0f}px はみ出しています"
             "（要素を削るか scroll: true を指定）")
     if sc.get("bottom"):
         draw_bottom(svg, sc["bottom"], ix, iy + ih, iw, ctx)
@@ -967,8 +1096,11 @@ def walk_nodes(node, out):
     """screen 以下のノードを再帰的に集める（条件の抽出用）。"""
     if isinstance(node, dict):
         out.append(node)
-        if isinstance(node.get("leading"), dict):
-            out.append(node["leading"])
+        ld = node.get("leading")
+        if isinstance(ld, dict):
+            out.append(ld)
+        elif isinstance(ld, list):
+            out.extend(e for e in ld if isinstance(e, dict))
         for k in ("children", "body", "items", "actions"):
             for c in node.get(k, []) or []:
                 walk_nodes(c, out)

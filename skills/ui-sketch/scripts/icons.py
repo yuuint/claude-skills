@@ -434,7 +434,84 @@ def _door(c):
     c.line(3.5, 20.5, 20.5, 20.5)
 
 
+# --- 生活カテゴリ（家計簿・旅行・EC のカテゴリ選択で必ず要るもの） ---
+
+def _fork_knife(c):
+    for x in (5.2, 7.4, 9.6):
+        c.line(x, 3.2, x, 8.0)
+    c.line(5.2, 8.0, 9.6, 8.0)
+    c.line(7.4, 8.0, 7.4, 20.8)
+    c.poly([(15.4, 3.4), (18.6, 6.6), (18.6, 12.2), (15.4, 12.2)], True)
+    c.line(17.0, 12.2, 17.0, 20.8)
+
+
+def _cart(c):
+    c.poly([(2.4, 4.2), (5.2, 4.2), (7.0, 8.0)])
+    c.poly([(7.0, 8.0), (21.4, 8.0), (19.2, 15.0), (9.6, 15.0)], True)
+    c.circle(10.2, 19.2, 1.5)
+    c.circle(17.6, 19.2, 1.5)
+
+
+def _car(c):
+    c.rect(2.6, 11.4, 18.8, 6.6, 2.0)
+    c.poly([(5.6, 11.4), (7.4, 6.6), (16.6, 6.6), (18.4, 11.4)])
+    c.circle(7.0, 18.4, 1.5)
+    c.circle(17.0, 18.4, 1.5)
+
+
+def _airplane(c):
+    c.poly([(12, 2.4), (13.5, 4.3), (13.5, 9.6), (21.6, 14.0), (21.6, 15.9),
+            (13.5, 13.5), (13.5, 18.6), (16.0, 20.6), (16.0, 21.8),
+            (12, 20.7), (8.0, 21.8), (8.0, 20.6), (10.5, 18.6),
+            (10.5, 13.5), (2.4, 15.9), (2.4, 14.0), (10.5, 9.6),
+            (10.5, 4.3)], True)
+
+
+def _train(c):
+    c.rect(5.4, 2.8, 13.2, 13.4, 2.6)
+    c.rect(7.8, 5.8, 8.4, 4.2, 0.8)
+    c.circle(9.6, 13.2, 1.1, True)
+    c.circle(14.4, 13.2, 1.1, True)
+    c.line(8.4, 16.2, 6.2, 20.9)
+    c.line(15.6, 16.2, 17.8, 20.9)
+
+
+def _bed(c):
+    c.line(2.5, 7.2, 2.5, 20.6)
+    c.rect(2.5, 12.2, 19.0, 4.8, 1.4)
+    c.line(21.5, 17.0, 21.5, 20.6)
+    c.rect(4.9, 9.2, 4.8, 3.0, 1.0)
+
+
+def _pool(c):
+    c.circle(7.2, 6.6, 2.0)
+    c.line(9.6, 9.0, 15.0, 6.2)
+    c.line(4.6, 12.2, 13.4, 9.8)
+    for y in (16.6, 20.4):
+        c.arc(6.0, y, 3.3, 200, 340)
+        c.arc(12.4, y, 3.3, 20, 160)
+        c.arc(18.8, y, 3.3, 200, 340)
+
+
+def _bank(c):
+    c.poly([(2.4, 9.4), (12, 3.6), (21.6, 9.4)])
+    for x in (6.0, 9.9, 14.1, 18.0):
+        c.line(x, 11.2, x, 18.2)
+    c.line(3.8, 11.2, 20.2, 11.2)
+    c.line(3.8, 18.2, 20.2, 18.2)
+    c.line(2.6, 20.6, 21.4, 20.6)
+
+
+def _dots_h_circle(c):
+    c.circle(12, 12, 9.0)
+    for x in (7.7, 12, 16.3):
+        c.circle(x, 12, 1.15, True)
+
+
 ICONS = {
+    "silverware-fork-knife": _fork_knife, "cart": _cart, "car-back": _car,
+    "airplane": _airplane, "train": _train, "bed": _bed, "pool": _pool,
+    "bank": _bank, "dots-horizontal-circle": _dots_h_circle,
     "home": _home, "account": _account, "account-group": _account_group,
     "account-plus": _account_plus, "cog": _cog, "share-variant": _share,
     "lock": _lock, "lock-open": _lock_open, "delete": _delete, "plus": _plus,
@@ -509,7 +586,26 @@ ALIAS = {
     "arrow-down-circle": "download", "arrow-up-circle": "upload",
     "file-upload": "upload", "ios-share-up": "upload",
     "line-3-horizontal": "menu", "hamburger": "menu",
-    "ellipsis": "dots-horizontal", "ellipsis-circle": "dots-horizontal",
+    "ellipsis": "dots-horizontal", "ellipsis-circle": "dots-horizontal-circle",
+    # 生活カテゴリ（SF Symbols / Material / Flutter の別名）
+    "fork-knife": "silverware-fork-knife", "silverware": "silverware-fork-knife",
+    "silverware-variant": "silverware-fork-knife",
+    "restaurant": "silverware-fork-knife", "local-dining": "silverware-fork-knife",
+    "cutlery": "silverware-fork-knife", "food": "silverware-fork-knife",
+    "cart-outline": "cart", "shopping-cart": "cart", "basket": "cart",
+    "shopping-bag": "cart", "storefront": "cart", "bag": "cart",
+    "car": "car-back", "car-side": "car-back", "directions-car": "car-back",
+    "taxi": "car-back", "local-taxi": "car-back", "bus": "car-back",
+    "airplane-departure": "airplane", "airplane-arrival": "airplane",
+    "paperplane": "airplane", "flight": "airplane", "plane": "airplane",
+    "train-car": "train", "tram": "train", "railway": "train",
+    "directions-transit": "train", "subway": "train",
+    "bed-double": "bed", "bed-king": "bed", "king-bed": "bed",
+    "hotel": "bed", "lodging": "bed", "house-lodge": "bed",
+    "figure-open-water-swim": "pool", "swim": "pool", "pool-outline": "pool",
+    "figure-run": "pool", "sports": "pool", "beach": "pool",
+    "yensign-bank-building": "bank", "account-balance": "bank",
+    "building-columns": "bank", "landmark": "bank",
     "more-horiz": "dots-horizontal", "more-vert": "dots-vertical",
     "arrow-clockwise": "refresh", "sync": "refresh", "autorenew": "refresh",
     "rectangle-portrait-and-arrow-right": "logout",

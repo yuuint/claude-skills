@@ -62,20 +62,33 @@ def text_width(s, size):
     return w
 
 
+# 行頭に来てはいけない文字（行頭禁則）。直前のトークンにぶら下げる。
+_NO_LINE_START = "、。，．・：；？！）］｝」』〉》〕｣…ー々"
+
+
 def _tokens(s):
-    """CJK は1文字、ASCII は単語単位で折り返し候補に分ける。"""
+    """CJK は1文字、ASCII は単語単位で折り返し候補に分ける。
+
+    句読点や閉じ括弧は直前のトークンにくっつけて、行頭に落ちないようにする
+    （「〜します」「。」のように句点だけが次行に残るのを防ぐ）。
+    """
     out, buf = [], ""
     for ch in s:
         if _is_wide(ch) or ch in "、。」）・":
             if buf:
                 out.append(buf)
                 buf = ""
-            out.append(ch)
+            if ch in _NO_LINE_START and out:
+                out[-1] += ch
+            else:
+                out.append(ch)
         elif ch == " ":
             if buf:
                 out.append(buf)
                 buf = ""
             out.append(" ")
+        elif ch in _NO_LINE_START and not buf and out:
+            out[-1] += ch
         else:
             buf += ch
     if buf:
@@ -202,8 +215,8 @@ class SVG:
     # -- 文字 -------------------------------------------------------
 
     def text(self, x, y, s, size=12.5, fill=None, anchor="start", weight="400",
-             opacity=None):
-        """y はベースライン。"""
+             opacity=None, strike=False):
+        """y はベースライン。strike=True で取り消し線（済み・無効の表現）。"""
         fill = fill or self.th["ink"]
         a = [f'x="{x:.1f}"', f'y="{y:.1f}"', f'font-size="{size}"',
              f'fill="{fill}"', f'font-family="{self.th["font"]}"',
@@ -212,6 +225,8 @@ class SVG:
             a.append(f'text-anchor="{anchor}"')
         if opacity is not None:
             a.append(f'opacity="{opacity}"')
+        if strike:
+            a.append('text-decoration="line-through"')
         self.parts.append(f'<text {" ".join(a)}>{esc(s)}</text>')
 
     def para(self, x, y, s, maxw, size=12.5, fill=None, weight="400", lh=None,

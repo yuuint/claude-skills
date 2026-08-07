@@ -90,15 +90,20 @@
 
 | SwiftUI | ノード |
 |---|---|
-| `NavigationStack` + `.navigationTitle` / `.toolbar` | `appbar` |
+| `NavigationStack` + `.navigationTitle` / `.toolbar` | `appbar`。**`.toolbarTitleDisplayMode(.inline)` が無ければ `"title_style": "large"`**（iOS の既定は大きな見出し。inline と決めつけると実機と別物になる） |
+| 横スクロールする丸アイコンの選択列（`ScrollView(.horizontal)` + `Circle().overlay{Image+Text}`） | `chips` の `variant: "icon"` + `scroll: true`。選択色が accent と違うなら `active_color` |
+| 丸いアクションボタンが色違いで並ぶ（`Circle().foregroundColor(...)` + アイコン + ラベル） | `chips` の `variant: "icon"` に `items[].color` |
+| `.navigationTitle` の既定の寄せ | iOS の inline タイトルは**中央**。`"align": "center"` を明示する（このスキルの既定は左寄せ） |
 | `TabView`（ルート） | `bottom` (`nav`) |
 | `VStack` | `column`（最上位なら `body` の配列） |
 | `HStack` | `row`（`Spacer()` は `spacer` + `flex`） |
 | `Text` | `text`（`.font(.title)` → `h1`、`.caption`/`.secondary` → `caption`） |
 | `Button` | `button`（`.buttonStyle(.borderedProminent)` → `filled`、`.bordered` → `outlined`、既定 → `text`） |
 | `TextField` / `SecureField` | `field` |
-| `List` / `Form` の `Section` | `list`（`Section` の見出しは `divider` の `label`） |
+| `List` / `Form` の `Section` | `list`。**見出しは `{"type":"text","variant":"label","color":"soft"}`**（左寄せの小見出しになる。`divider` は中央寄せの区切り線なので iOS の見出しには向かない） |
+| `Section` の見出しの右にボタンがある | `row` に `text`(`flex:1`) と `button`(`w` 指定) を並べる |
 | `NavigationLink` の行 | `list.items` に `trailing: ">"` |
+| `.sheet` の中身（`NavigationStack` を持たない） | `appbar` を使わず、`body` の先頭に `text`(`h1`) で見出しを置く |
 | `Toggle` | `toggle` |
 | `Picker(.segmented)` | `segmented` |
 | `Image(systemName: "gear")` | `icon` の `name`（`gear`） |
