@@ -71,8 +71,17 @@ small{font-size:12px;color:var(--muted)}
 .hero-card .lb svg{width:16px;height:16px}
 .hero-card .dates{display:flex;align-items:center;gap:10px;font-family:var(--en);font-weight:800;font-size:clamp(28px,4vw,38px);line-height:1.15;margin:2px 0}
 .hero-card .dates i{font-style:normal;font-size:.5em;color:var(--sea);letter-spacing:-.1em}
-.hero-card .cd{font-size:13px}
-.hero-card .cd b{font-family:var(--en);font-size:20px;color:var(--coral);margin:0 2px}
+/* 出発までのカウントダウン（日・時間・分・秒を毎秒更新。桁が揺れないよう等幅数字） */
+.hero-card .cd{display:flex;flex-direction:column;gap:5px;margin-top:4px}
+.hero-card .cd-lb{font-size:12.5px;font-weight:700}
+.hero-card .cd-lb small{font-size:11px;font-weight:400;margin-left:6px}
+.hero-card .cd-num{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.hero-card .cd-num span{display:flex;flex-direction:column;align-items:center;background:var(--foam);border:1px solid var(--line);border-radius:8px;padding:4px 2px 3px;min-width:0}
+.hero-card .cd-num b{font-family:var(--en);font-weight:800;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--navy)}
+.hero-card .cd-num span:first-child b{color:var(--coral)}
+.hero-card .cd-num small{font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:.06em}
+.hero-card .cd-msg{font-size:14px;font-weight:700}
+.hero-card .cd-msg b{font-family:var(--en);font-size:20px;color:var(--coral);margin-right:6px}
 .hero-credit{position:absolute;right:16px;bottom:10px;font-size:10px;opacity:.7}
 
 /* ---- セクション（角丸パネルを重ねる） ---- */
@@ -347,6 +356,8 @@ details.more .in{padding:0 18px 18px;display:flex;flex-direction:column;gap:12px
   .qp svg{width:15px;height:15px}
   .hero-card{min-width:0;width:100%;padding:10px 14px}
   .hero-card .dates{font-size:26px}
+  .hero-card .cd-num b{font-size:22px}
+  .hero-credit{position:static;align-self:flex-end;padding:8px 16px 0;font-size:9px} /* スマホでは日程カードと重なるので下に出す */
   .sh{gap:4px}
   .sh-en{font-size:30px}
   .sh-en.long{font-size:28px}
@@ -490,11 +501,16 @@ details.more .in{padding:0 18px 18px;display:flex;flex-direction:column;gap:12px
       <a class="qp" href="#todo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 9l2 2 4-4M8 15h8"/></svg>やること</a>
       <a class="qp" href="#map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 4l6 2 5-2v15l-5 2-6-2-5 2V6z"/><path d="M9 4v15M15 6v15"/></svg>ルート</a>
     </nav>
-    <!-- 日程カード：data-start / data-end（YYYY-MM-DD）から「出発まであと◯日」を JS で計算する -->
+    <!-- 日程カード：#countdown の data-start / data-end から、出発までを「日・時間・分・秒」で毎秒カウントダウンする。
+         書式は ISO（2026-06-13T09:00）。時差を省くと日本時間（+09:00）、時刻を省くと start は 0:00・end は 23:59:59。
+         start は最初の便・集合の時刻、end は最後の人が帰り着く時刻にする。旅行中は「DAYn 旅行中」、終わったら「おかえりなさい」に切り替わる -->
     <div class="hero-card" aria-label="旅の日程">
       <p class="lb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>旅の日程</p>
       <p class="dates"><span>6/13</span><i aria-hidden="true">▶▶</i><span>6/15</span></p>
-      <p class="cd" id="countdown" data-start="2026-06-13" data-end="2026-06-15">出発の 6/13（土）まで <b>—</b> 日</p>
+      <div class="cd" id="countdown" role="timer" data-start="2026-06-13T09:00" data-end="2026-06-15T19:00">
+        <p class="cd-lb">出発の <span data-cd="when">6/13（土）9:00</span> まで<small>X空港 ◯◯便</small></p>
+        <p class="cd-num"><span><b data-u="d">—</b><small>日</small></span><span><b data-u="h">--</b><small>時間</small></span><span><b data-u="m">--</b><small>分</small></span><span><b data-u="s">--</b><small>秒</small></span></p>
+      </div>
     </div>
   </div>
   <p class="hero-credit">Photo: <!-- 撮影者 (ライセンス) via Wikimedia Commons など --></p>
@@ -682,14 +698,15 @@ details.more .in{padding:0 18px 18px;display:flex;flex-direction:column;gap:12px
       <p class="sh-note">赤は期限、紺は旅行中。「※」は未確認の期限。</p>
     </div>
     <div class="body">
-      <!-- ラベルは 6〜8 文字に縮める（スマホでは 8.5px の小さい文字で表示される） -->
+      <!-- ラベルは 6〜8 文字に縮める（スマホでは 8.5px の小さい文字で表示される）。
+           各マスに data-d="YYYY-MM-DD" を付けると、開いた日のマスに JS が today（水色の枠）を付ける。HTML に today を書かない -->
       <div class="cal" role="group" aria-label="2026年6月">
         <span class="h sun">SUN</span><span class="h">MON</span><span class="h">TUE</span><span class="h">WED</span><span class="h">THU</span><span class="h">FRI</span><span class="h sat">SAT</span>
         <span class="mon">JUNE 2026</span>
-        <div class="d sun"><span class="n">7</span></div><div class="d"><span class="n">8</span></div><div class="d today"><span class="n">9</span><span class="e in">今日 Rev.N</span></div>
-        <div class="d"><span class="n">10</span><span class="e dl">宿 無料取消〆 ※</span></div><div class="d"><span class="n">11</span></div><div class="d"><span class="n">12</span><span class="e in">直前確認</span></div><div class="d sat trip"><span class="n">13</span><span class="e in">DAY1 Y温泉泊</span></div>
-        <div class="d sun trip"><span class="n">14</span><span class="e in">DAY2 Z市泊</span></div><div class="d trip"><span class="n">15</span><span class="e in">DAY3 帰路</span></div>
-        <div class="d"><span class="n">16</span></div><div class="d"><span class="n">17</span></div><div class="d"><span class="n">18</span></div><div class="d"><span class="n">19</span></div><div class="d sat"><span class="n">20</span></div>
+        <div class="d sun" data-d="2026-06-07"><span class="n">7</span></div><div class="d" data-d="2026-06-08"><span class="n">8</span></div><div class="d" data-d="2026-06-09"><span class="n">9</span><span class="e in">Rev.N 更新</span></div>
+        <div class="d" data-d="2026-06-10"><span class="n">10</span><span class="e dl">宿 無料取消〆 ※</span></div><div class="d" data-d="2026-06-11"><span class="n">11</span></div><div class="d" data-d="2026-06-12"><span class="n">12</span><span class="e in">直前確認</span></div><div class="d sat trip" data-d="2026-06-13"><span class="n">13</span><span class="e in">DAY1 Y温泉泊</span></div>
+        <div class="d sun trip" data-d="2026-06-14"><span class="n">14</span><span class="e in">DAY2 Z市泊</span></div><div class="d trip" data-d="2026-06-15"><span class="n">15</span><span class="e in">DAY3 帰路</span></div>
+        <div class="d" data-d="2026-06-16"><span class="n">16</span></div><div class="d" data-d="2026-06-17"><span class="n">17</span></div><div class="d" data-d="2026-06-18"><span class="n">18</span></div><div class="d" data-d="2026-06-19"><span class="n">19</span></div><div class="d sat" data-d="2026-06-20"><span class="n">20</span></div>
       </div>
       <h3 class="h3">期限</h3>
       <ul class="dl-list">
@@ -949,17 +966,49 @@ details.more .in{padding:0 18px 18px;display:flex;flex-direction:column;gap:12px
   });
   if (tabs.length) select(tabs[0]);
 
-  // 出発までの日数（data-start / data-end は YYYY-MM-DD）
+  // 日付の計算はすべて日本時間で行う（見る人の端末の時差に左右されないように）
+  var JST = 9 * 3600000;
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+  function at(s, end){ // ISO 文字列 → ミリ秒。日付だけなら 0:00（end は 23:59:59）、時差なしは +09:00
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) s += end ? 'T23:59:59' : 'T00:00:00';
+    else if (/T\d{2}:\d{2}$/.test(s)) s += ':00';
+    if (!/(Z|[+-]\d{2}:\d{2})$/.test(s)) s += '+09:00';
+    return new Date(s).getTime();
+  }
+  function jday(ms){ return Math.floor((ms + JST) / 86400000); } // 日本時間の通し日数
+
+  // 出発までのカウントダウン（日・時間・分・秒を毎秒更新）
   var cd = document.getElementById('countdown');
   if (cd && cd.dataset.start) {
-    function d(s){ var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
-    var now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    var start = d(cd.dataset.start), end = d(cd.dataset.end || cd.dataset.start);
-    var days = Math.round((start - today) / 86400000);
-    var label = (start.getMonth() + 1) + '/' + start.getDate() + '（' + '日月火水木金土'[start.getDay()] + '）';
-    if (days > 0) cd.innerHTML = '出発の ' + label + ' まで <b>' + days + '</b> 日';
-    else if (today <= end) cd.innerHTML = '<b>旅行中</b> いってらっしゃい';
-    else cd.textContent = 'おかえりなさい。精算は済みましたか？';
+    var start = at(cd.dataset.start), end = at(cd.dataset.end || cd.dataset.start, true);
+    var j = new Date(start + JST), when = cd.querySelector('[data-cd="when"]');
+    if (when) when.textContent = (j.getUTCMonth() + 1) + '/' + j.getUTCDate() + '（' + '日月火水木金土'[j.getUTCDay()] + '）' + (j.getUTCHours() || j.getUTCMinutes() ? j.getUTCHours() + ':' + pad(j.getUTCMinutes()) : '');
+    var u = {}, timer;
+    ['d', 'h', 'm', 's'].forEach(function(k){ u[k] = cd.querySelector('[data-u="' + k + '"]'); });
+    var tick = function(){
+      var now = Date.now(), left = start - now;
+      if (left > 0) {
+        var t = Math.floor(left / 1000);
+        u.d.textContent = Math.floor(t / 86400);
+        u.h.textContent = pad(Math.floor(t % 86400 / 3600));
+        u.m.textContent = pad(Math.floor(t % 3600 / 60));
+        u.s.textContent = pad(t % 60);
+        timer = setTimeout(tick, left % 1000 + 20); // 次の秒の切り替わりに合わせる
+      } else if (now <= end) {
+        cd.innerHTML = '<p class="cd-msg"><b>DAY' + (jday(now) - jday(start) + 1) + '</b>旅行中。いってらっしゃい</p>';
+        timer = setTimeout(tick, Math.min(end - now + 1000, 60000));
+      } else {
+        cd.innerHTML = '<p class="cd-msg">おかえりなさい。精算は済みましたか？</p>';
+      }
+    };
+    tick();
+    // 裏に回ったタブではタイマーが間引かれるので、戻ってきたらすぐ合わせ直す
+    document.addEventListener('visibilitychange', function(){ if (!document.hidden) { clearTimeout(timer); tick(); } });
   }
+
+  // カレンダーの「今日」（data-d="YYYY-MM-DD" のマスに today を付ける。HTML 側に書かない）
+  var td = new Date(Date.now() + JST), key = td.getUTCFullYear() + '-' + pad(td.getUTCMonth() + 1) + '-' + pad(td.getUTCDate());
+  var cell = document.querySelector('.cal .d[data-d="' + key + '"]');
+  if (cell) cell.classList.add('today');
 })();
 </script>
