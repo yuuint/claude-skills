@@ -1,0 +1,965 @@
+<title>{{TRIP_TITLE}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@600;800;900&family=Noto+Sans+JP:wght@400;700;900&display=swap">
+<style>
+/* =====================================================================
+   旅のしおり Web 版テンプレート（trip-planner-web）
+   - 印刷用のページ区切りは持たない。縦に流れる 1 枚のページ
+   - 組み方：全面写真のヒーロー → 角丸パネルを重ねたセクション → 左に英字見出し（追従）・右に中身
+   - 配色は印刷版（trip-planner-pdf）と同じ紺・青・橙。区分の色も同じ（確定＝青／未手配＝橙／AI提案＝白）
+   - 文字と余白は「見やすいが縦に伸びすぎない」密度。スマホでは並べられる要素を 2〜3 列にする
+   ===================================================================== */
+:root{
+  --navy:#0f3d5c; --sea:#0d7ea3; --aqua:#2bb5c4; --mist:#e0f3f6; --mist2:#c8ebf1; --foam:#f3fbfc;
+  --coral:#e2664a; --coral-ink:#b8462c; --coral-soft:#fdefe9; --sea-soft:#eaf4fa;
+  --green:#1e8f6e; --gold:#b8860b; --violet:#7a5ea8; --sand:#f5efe2;
+  --muted:#557083; --line:#d2e5eb; --paper:#ffffff;
+  --en:"Prompt","Avenir Next","Futura","Helvetica Neue",Arial,sans-serif;
+  --ja:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",Meiryo,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+/* display を指定した部品でも hidden 属性で確実に隠す（タブ・メニューが依存） */
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--mist);color:var(--navy);font-family:var(--ja);font-size:14px;line-height:1.7;-webkit-font-smoothing:antialiased;line-break:strict}
+img{max-width:100%;display:block}
+a{color:var(--sea)}
+:focus-visible{outline:3px solid var(--aqua);outline-offset:2px;border-radius:4px}
+h1,h2,h3,h4,p{margin:0}
+h2,h3,h4{text-wrap:balance;word-break:auto-phrase}
+.num,.en{font-family:var(--en);font-variant-numeric:tabular-nums}
+small{font-size:12px;color:var(--muted)}
+.wrap{max-width:1160px;margin:0 auto;padding-inline:20px}
+
+/* ---- 上部バー・メニュー ---- */
+.topbar{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:40;display:flex;justify-content:space-between;align-items:flex-start;padding:14px 16px 0 0;pointer-events:none}
+.topbar>*{pointer-events:auto}
+.brand{display:inline-flex;align-items:center;gap:10px;background:#fff;color:var(--navy);text-decoration:none;border-radius:0 999px 999px 0;padding:9px 20px 9px 18px;box-shadow:0 2px 10px rgba(15,61,92,.14)}
+.brand b{font-size:15px;letter-spacing:.06em}
+.brand span{font-family:var(--en);font-weight:800;font-size:11px;letter-spacing:.14em;color:var(--sea)}
+.menu-btn{width:46px;height:46px;border-radius:6px;background:var(--navy);border:1px solid #fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 10px rgba(15,61,92,.2)}
+.menu-btn i{display:block;width:20px;height:2px;background:#fff;border-radius:2px;box-shadow:0 -6px 0 #fff,0 6px 0 #fff}
+.menu{position:fixed;inset:0;z-index:60;background:var(--navy);color:#fff;overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 76px) 0 40px}
+.menu .wrap{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.menu a{display:flex;flex-direction:column;gap:2px;color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.28);border-radius:12px;padding:12px 16px}
+.menu a:hover{background:rgba(255,255,255,.08)}
+.menu a .en{font-weight:800;font-size:18px;letter-spacing:.04em}
+.menu a span:last-child{font-size:12.5px;opacity:.85}
+.menu-close{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);right:16px;width:46px;height:46px;border-radius:6px;background:#fff;color:var(--navy);border:0;font-size:24px;line-height:1;cursor:pointer}
+
+/* ---- ヒーロー ---- */
+.hero{position:relative;min-height:min(84vh,760px);background:var(--navy) center/cover no-repeat;color:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:96px 0 48px;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,42,66,.58) 0%,rgba(6,42,66,.12) 30%,rgba(6,42,66,.18) 55%,rgba(4,26,44,.82) 100%)}
+.hero>*{position:relative}
+.hero>.wrap{width:100%}
+.hero-copy{display:flex;flex-direction:column;gap:16px;text-shadow:0 2px 18px rgba(3,26,42,.55)}
+.hero-kicker{font-family:var(--en);font-weight:800;letter-spacing:.32em;font-size:12px}
+.hero h1{font-size:clamp(34px,6vw,72px);line-height:1.12;font-weight:900;letter-spacing:.02em}
+.hero h1 small{display:block;color:#fff;font-size:.5em;letter-spacing:.06em;margin-top:6px}
+.hero-tag{font-size:clamp(14px,1.8vw,19px);font-weight:700;line-height:1.7}
+.hero-who{font-size:13px;opacity:.95}
+.hero-bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-top:40px}
+.quick{display:flex;gap:8px;flex-wrap:wrap}
+.qp{display:inline-flex;align-items:center;gap:8px;background:#d6f4f8;color:var(--navy);border:1px solid var(--navy);border-radius:6px;padding:9px 14px;font-weight:700;font-size:13px;text-decoration:none;text-shadow:none}
+.qp:hover{background:#fff}
+.qp svg{width:18px;height:18px;flex:none}
+.hero-card{background:#fff;color:var(--navy);border-radius:12px;padding:14px 18px 12px;box-shadow:0 6px 24px rgba(3,26,42,.28);text-shadow:none;min-width:280px}
+.hero-card .lb{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700}
+.hero-card .lb svg{width:16px;height:16px}
+.hero-card .dates{display:flex;align-items:center;gap:10px;font-family:var(--en);font-weight:800;font-size:clamp(28px,4vw,38px);line-height:1.15;margin:2px 0}
+.hero-card .dates i{font-style:normal;font-size:.5em;color:var(--sea);letter-spacing:-.1em}
+.hero-card .cd{font-size:13px}
+.hero-card .cd b{font-family:var(--en);font-size:20px;color:var(--coral);margin:0 2px}
+.hero-credit{position:absolute;right:16px;bottom:10px;font-size:10px;opacity:.7}
+
+/* ---- セクション（角丸パネルを重ねる） ---- */
+.panel{position:relative;margin-top:-24px;border-radius:24px 24px 0 0;padding:60px 0 80px;background:var(--mist)}
+.panel.white{background:#fff}
+.panel.foam{background:var(--foam)}
+.panel.sea{background:var(--sea);color:#fff}
+.panel.navy{background:var(--navy);color:#fff}
+.panel.sea .card,.panel.sea .tw{color:var(--navy)} /* 色付きパネルの中の白カードは紺文字に戻す */
+.split{display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr);gap:44px;align-items:start}
+.sh{position:sticky;top:90px;display:flex;flex-direction:column;gap:8px}
+.sh-en{font-family:var(--en);font-weight:900;font-size:clamp(32px,4.4vw,52px);line-height:1;letter-spacing:.005em}
+.sh-en.long{font-size:clamp(28px,3.6vw,42px)} /* 10 文字前後の長い英字見出し用 */
+.sh-ja{font-size:12px;font-weight:700;letter-spacing:.14em}
+.sh-desc{font-size:15px;font-weight:700;line-height:1.75;margin-top:4px}
+.sh-note{font-size:12.5px;color:var(--muted);line-height:1.7}
+.panel.sea .sh-note,.panel.navy .sh-note{color:rgba(255,255,255,.82)}
+.body{display:flex;flex-direction:column;gap:22px;min-width:0}
+.h3{font-size:16px;font-weight:900;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.h3::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--aqua);flex:none}
+@media (max-width:900px){
+  .panel{padding:44px 0 60px;border-radius:20px 20px 0 0;margin-top:-20px}
+  .split{grid-template-columns:1fr;gap:16px}
+  .sh{position:static}
+  .sh-desc br{display:none}
+}
+
+/* ---- 共通の部品 ---- */
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.card h4{font-size:15px;font-weight:900}
+.card p{font-size:13.5px}
+.card.fx{background:var(--sea-soft);border-color:#c6dfec}
+.card.td{background:var(--coral-soft);border-color:#f2cfc2}
+.cards2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.cards3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:760px){.cards2,.cards3{grid-template-columns:1fr}}
+.st{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.04em;white-space:nowrap;vertical-align:2px}
+.st.fx{background:var(--sea);color:#fff}
+.st.td{background:var(--coral);color:#fff}
+.st.ai{background:#eef3f6;color:#6f8594;border:1px solid #d8e2e8}
+.st.uk{background:#fbf1dc;color:#8a6209}
+.st.ok{background:var(--green);color:#fff}
+.ref{font-family:var(--en);font-size:11px;font-weight:700;color:var(--coral-ink);white-space:nowrap}
+.note{background:var(--sand);border-radius:12px;padding:12px 16px;font-size:13px;border:1px solid #eadfc6}
+.note b{color:var(--coral-ink)}
+.note.ok{background:#e8f6f0;border-color:#cbe9dc}
+.note.ok b{color:var(--green)}
+.btn{display:inline-flex;align-items:center;gap:12px;align-self:flex-start;background:var(--navy);color:#fff;border-radius:6px;padding:11px 18px;font-weight:700;font-size:14px;text-decoration:none;transition:background .2s}
+.btn:hover{background:var(--sea)}
+.btn svg{width:16px;height:16px}
+.btn.light{background:#fff;color:var(--navy)}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:#fff}
+.tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:480px} /* 狭い画面では .tw の中で横スクロール */
+.tbl th{background:var(--navy);color:#fff;text-align:left;font-weight:700;font-size:12px;padding:8px 12px;white-space:nowrap}
+.tbl td{padding:8px 12px;border-top:1px solid var(--line);vertical-align:top}
+.tbl tr.fx td{background:var(--sea-soft)}
+.tbl tr.td td{background:var(--coral-soft)}
+.tbl tr.tot td{background:var(--sand);font-weight:900;border-top:2px solid var(--navy)}
+.tbl td.r,.tbl th.r{text-align:right;font-family:var(--en);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pos{color:var(--green);font-weight:900}
+.neg{color:var(--coral-ink);font-weight:900}
+.sym{font-family:var(--en);font-weight:800}
+.sA{color:var(--violet)} .sB{color:var(--sea)} .sB2{color:var(--green)} .sC{color:var(--gold)}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.facts>div{background:#fff;padding:10px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.facts>div.fx{background:var(--sea-soft)}
+.facts>div.td{background:var(--coral-soft)}
+.facts .k{font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.06em}
+.facts .v{font-size:13.5px}
+.facts.one{grid-template-columns:1fr}
+@media (max-width:620px){.facts{grid-template-columns:1fr}}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.steps li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start;background:var(--coral-soft);border-radius:12px;padding:10px 14px;font-size:13.5px}
+.steps .n{font-family:var(--en);font-weight:900;font-size:20px;color:var(--coral);line-height:1.1}
+.steps.blue li{background:var(--sea-soft)}
+.steps.blue .n{color:var(--sea)}
+.cap{font-size:12px;color:var(--muted);line-height:1.6}
+details.more{background:#fff;border:1px solid var(--line);border-radius:14px}
+details.more>summary{cursor:pointer;list-style:none;padding:14px 18px;font-weight:900;display:flex;justify-content:space-between;align-items:center;gap:10px}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::after{content:"＋";font-size:20px;color:var(--sea)}
+details.more[open]>summary::after{content:"－"}
+details.more .in{padding:0 18px 18px;display:flex;flex-direction:column;gap:12px}
+
+/* ---- PICK UP（2 列カード。スマホも 2 列） ---- */
+.picks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pick{display:flex;flex-direction:column;gap:10px;background:#fff;border-radius:16px;padding:10px;border:1px solid var(--line);min-width:0}
+.pick .ph{aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:var(--navy)}
+.pick .ph img,.pick .ph svg{width:100%;height:100%;object-fit:cover;display:block}
+.pick .tx{display:flex;flex-direction:column;gap:4px;padding:0 4px 4px}
+.pick .tag{font-family:var(--en);font-size:10.5px;font-weight:800;letter-spacing:.06em;color:var(--sea)}
+.pick h3{font-size:15px;font-weight:900;line-height:1.45}
+.pick p{font-size:12.5px;line-height:1.65;color:#2c4a5e}
+
+/* ---- メンバー・やりたいこと ---- */
+.member .who{display:flex;align-items:center;gap:12px}
+.avatar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;font-size:16px;flex:none}
+.member .who b{font-size:16px}
+.member .who small{display:block}
+.member dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:13px}
+.member dt{color:var(--muted);font-weight:700}
+.member dd{margin:0}
+.wishes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.wish{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:3px}
+.wish.fx{background:var(--sea-soft);border-color:#c6dfec}
+.wish b{font-size:14px;font-weight:900}
+.wish .q{font-size:11.5px;color:var(--muted)}
+.wish .a{font-size:13px}
+
+/* ---- 地図 ---- */
+.mapcard{background:#fff;border-radius:16px;padding:10px;border:1px solid var(--line)}
+.mapcard svg{display:block;width:100%;height:auto;border-radius:12px}
+
+/* ---- 工程表（DAY タブ＋小さめの表） ---- */
+.legend{display:flex;gap:8px 16px;flex-wrap:wrap;font-size:12.5px;align-items:center}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.tab{flex:none;display:flex;flex-direction:column;align-items:flex-start;background:#fff;color:var(--navy);border:1px solid var(--navy);border-radius:8px;padding:6px 14px;cursor:pointer;font:inherit;text-align:left}
+.tab .en{font-weight:800;font-size:16px;line-height:1.1}
+.tab small{font-size:11.5px;color:inherit;opacity:.8}
+.tab[aria-selected="true"]{background:var(--navy);color:#fff}
+.day{display:flex;flex-direction:column;gap:10px}
+.day-head{display:flex;justify-content:space-between;align-items:flex-end;gap:8px 18px;flex-wrap:wrap;background:var(--navy);color:#fff;border-radius:12px;padding:12px 18px}
+.day-head .en{font-weight:900;font-size:24px;line-height:1}
+.day-head h3{font-size:15px;font-weight:900;margin-top:4px}
+.day-head .stay{font-size:12.5px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tbl.sched{min-width:0;font-size:13px}
+.sched th{font-size:11.5px;padding:7px 10px}
+.sched td{padding:7px 10px;vertical-align:middle}
+.sched td.t{font-family:var(--en);font-weight:700;font-size:13.5px;white-space:nowrap;width:68px}
+.sched td.c{width:74px;white-space:nowrap}
+.sched td.p{width:40%}
+.sched td.p .ic{display:inline-block;width:1.5em}
+.sched td.p b{font-weight:900}
+.sched td.m{color:#46647a;font-size:12.5px}
+.sched tr.ai td{background:#fff}
+.sched tr.fx td:first-child{box-shadow:inset 4px 0 0 var(--sea)}
+.sched tr.td td:first-child{box-shadow:inset 4px 0 0 var(--coral)}
+.sched tr.ai td:first-child{box-shadow:inset 4px 0 0 #cfd9e0}
+.sched tr.fx td.t{color:#0b5c7d}
+.sched tr.td td.t{color:var(--coral-ink)}
+.sched tr.ai td.t{color:#7d93a3}
+.sched tr.ai td.p b{color:#3e5a6d}
+.dnote{background:var(--sea-soft);border-radius:12px;padding:10px 14px;font-size:12.5px}
+.dnote b{color:var(--sea)}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.opt{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.opt-h{display:flex;justify-content:space-between;gap:8px;align-items:baseline;background:var(--mist2);padding:9px 14px;font-weight:900;font-size:14px}
+.opt-h small{font-weight:700;color:var(--navy)}
+.opt.rec .opt-h{background:var(--navy);color:#fff}
+.opt.rec .opt-h small{color:#bfe6ef}
+.opt ul{list-style:none;margin:0;padding:8px 14px 10px;display:flex;flex-direction:column;gap:4px;font-size:12.5px}
+.opt li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:8px}
+.opt li .en{font-weight:800;color:#7d93a3}
+@media (max-width:760px){.opts{grid-template-columns:1fr}}
+
+/* ---- カレンダー（狭くても文字で読む） ---- */
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal .h{text-align:center;font-family:var(--en);font-weight:800;font-size:12px;letter-spacing:.08em;color:var(--muted);padding:2px 0}
+.cal .h.sun{color:var(--coral)} .cal .h.sat{color:var(--sea)}
+.cal .d{background:#fff;border-radius:12px;min-height:78px;padding:8px;display:flex;flex-direction:column;gap:4px;min-width:0;border:1px solid var(--line)}
+.cal .d .n{font-family:var(--en);font-weight:800;font-size:16px;line-height:1}
+.cal .d.sun .n,.cal .d.hol .n{color:var(--coral)}
+.cal .d.sat .n{color:var(--sea)}
+.cal .d.trip{background:var(--navy);color:#fff;border-color:var(--navy)}
+.cal .d.trip .n{color:#fff}
+.cal .d.today{border:2px solid var(--aqua)}
+.cal .e{font-size:10.5px;line-height:1.35;border-radius:6px;padding:2px 5px;overflow-wrap:anywhere}
+.cal .e.dl{background:var(--coral);color:#fff;font-weight:700}
+.cal .e.in{background:var(--mist);color:var(--navy)}
+.cal .d.trip .e.in{background:rgba(255,255,255,.16);color:#fff}
+.cal .e.hol{background:var(--green);color:#fff}
+.cal .mon{grid-column:1/-1;font-family:var(--en);font-weight:800;font-size:15px;letter-spacing:.06em;padding:8px 2px 0}
+.dl-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.dl-list li{display:grid;grid-template-columns:118px minmax(0,1fr);gap:12px;align-items:baseline;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 14px;font-size:13px}
+.dl-list li.td{background:var(--coral-soft);border-color:#f2cfc2}
+.dl-list li.fx{background:var(--sea-soft);border-color:#c6dfec}
+.dl-list .when{font-family:var(--en);font-weight:800;font-size:13.5px}
+
+/* ---- 天気・服装 ---- */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.stat{background:#fff;border-radius:14px;padding:12px 16px;border:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+.stat .k{font-size:12px;font-weight:700;color:var(--muted)}
+.stat .v{font-family:var(--en);font-weight:800;font-size:clamp(22px,2.8vw,30px);line-height:1.2}
+.stat .v small{font-size:.45em;color:var(--navy)}
+.stat .d{font-size:12px;color:var(--muted)}
+@media (max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.wear{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.wear .w{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+.wear .w>div{display:flex;flex-direction:column;gap:2px}
+.wear svg{width:52px;height:70px}
+.wear b{font-size:14px;font-weight:900}
+.wear span{font-size:13px}
+.wear small{font-size:12px}
+@media (max-width:760px){.wear{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---- グルメ（エリアごとに横スクロール） ---- */
+.area{display:flex;flex-direction:column;gap:10px}
+.area-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.area-h .en{font-weight:800;font-size:19px}
+.area-h b{font-size:15px}
+.area-h small{font-size:12.5px}
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(210px,1fr);gap:12px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x mandatory}
+.rail>*{scroll-snap-align:start}
+.shop{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.shop .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.shop b{font-size:14px;font-weight:900;line-height:1.4}
+.score{flex:none;font-family:var(--en);font-weight:800;font-size:16px;color:var(--gold);line-height:1.1;text-align:right}
+.score small{display:block;font-size:11px;font-weight:600}
+.shop p{font-size:12.5px;color:#46647a}
+.shop .closed{color:var(--coral-ink);font-weight:900}
+
+/* ---- 予算・精算 ---- */
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.fig{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 18px;display:flex;flex-direction:column;gap:2px}
+.fig .k{font-size:13px;font-weight:700;display:flex;gap:8px;align-items:center}
+.fig .v{font-family:var(--en);font-weight:800;font-size:clamp(24px,3vw,34px);line-height:1.2}
+.fig .v small{font-size:.45em;color:var(--navy);margin-left:2px}
+.fig .d{font-size:12px;color:var(--muted)}
+.fig.sum{background:var(--navy);color:#fff;border-color:var(--navy)}
+.fig.sum .d,.fig.sum .v small{color:#bfe6ef}
+@media (max-width:760px){.figs{grid-template-columns:1fr}}
+.person .v{font-family:var(--en);font-weight:800;font-size:26px;line-height:1.2}
+.person .v small{font-size:.5em;color:var(--navy)}
+.rules .card{border-top:5px solid var(--sea)}
+.rules .card.a{border-top-color:var(--violet)}
+.rules .card.c{border-top-color:var(--gold)}
+.rules .card .sym{font-size:20px}
+.points{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.points li{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:13px;display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:4px 16px}
+.points li b{font-weight:900}
+@media (max-width:620px){.points li{grid-template-columns:1fr}}
+.split-box{background:var(--navy);color:#fff;border-radius:16px;padding:20px 22px;display:flex;flex-direction:column;gap:10px}
+.split-box .en{font-weight:900;font-size:24px;letter-spacing:.02em}
+.split-box a.url{color:#9fe8f5;word-break:break-all;font-size:13px}
+.split-box .warn{color:#ffd9a0;font-weight:700}
+
+/* ---- TODO ---- */
+.prio{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:15px;font-weight:900}
+.prio .p{font-family:var(--en);font-size:12px;font-weight:800;letter-spacing:.08em;border-radius:999px;padding:3px 10px;color:#fff}
+.prio .p.r{background:var(--coral)} .prio .p.y{background:var(--gold)} .prio .p.g{background:var(--green)}
+.todo{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.todo li{display:grid;grid-template-columns:24px 92px minmax(0,1fr);gap:4px 14px;align-items:start;padding:10px 4px;border-bottom:1px solid var(--line)}
+.todo .chk{width:20px;height:20px;border-radius:5px;border:2px solid var(--sea);margin-top:3px}
+.todo li.done .chk{background:var(--green);border-color:var(--green);position:relative}
+.todo li.done .chk::after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.todo .meta{display:flex;flex-direction:column;gap:4px}
+.todo .id{font-family:var(--en);font-weight:800;font-size:13px}
+.todo .who{font-size:12px;font-weight:700;color:var(--sea)}
+.todo .w b{font-size:14px;font-weight:900}
+.todo .w p{font-size:12.5px;color:#46647a;margin-top:2px}
+.todo li.done .w b{text-decoration:line-through;color:var(--muted)}
+.todo li.hot .w b{color:var(--coral-ink)}
+
+/* ---- フッター ---- */
+.foot{padding:72px 0 60px}
+.foot .brandline{font-family:var(--en);font-weight:900;font-size:clamp(28px,4vw,40px);letter-spacing:.02em}
+.foot .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:22px;font-size:13px;line-height:1.8}
+.foot a{color:#9fe8f5}
+.foot ul{margin:0;padding-left:1.2em}
+@media (max-width:760px){.foot .grid{grid-template-columns:1fr}}
+.totop{display:inline-flex;margin-top:28px;color:#fff;font-family:var(--en);font-weight:800;letter-spacing:.12em;text-decoration:none;border:1px solid rgba(255,255,255,.5);border-radius:6px;padding:10px 16px}
+
+/* ---- スマホ（〜620px）：文字を一段下げ、並べられる要素は 2〜3 列にして縦に伸ばさない ---- */
+@media (max-width:620px){
+  body{font-size:13px;line-height:1.65}
+  .wrap{padding-inline:16px}
+  .hero{min-height:0;padding:84px 0 26px}
+  .hero-copy{gap:10px}
+  .hero h1{font-size:34px}
+  .hero-bottom{margin-top:24px;gap:10px}
+  .qp{padding:6px 10px;font-size:12px}
+  .qp svg{width:15px;height:15px}
+  .hero-card{min-width:0;width:100%;padding:10px 14px}
+  .hero-card .dates{font-size:26px}
+  .sh{gap:4px}
+  .sh-en{font-size:30px}
+  .sh-en.long{font-size:28px}
+  .sh-desc{font-size:14px}
+  .sh-note{font-size:12px}
+  .body{gap:16px}
+  .h3{font-size:14.5px}
+  .card{padding:12px 14px}
+  .card h4{font-size:14px}
+  .card p{font-size:12.5px}
+  .facts>div{padding:8px 12px}
+  .facts .v{font-size:12.5px}
+  .steps li{grid-template-columns:24px minmax(0,1fr);padding:9px 12px;font-size:12.5px}
+  .steps .n{font-size:17px}
+  .note{padding:10px 12px;font-size:12px}
+  .tbl{font-size:12px;min-width:440px}
+  .tbl th,.tbl td{padding:6px 9px}
+  /* PICK UP は 2 列のまま小さく */
+  .picks{gap:8px}
+  .pick{padding:7px;gap:7px;border-radius:12px}
+  .pick .ph{border-radius:8px}
+  .pick .tx{padding:0 2px 2px;gap:3px}
+  .pick .tag{font-size:8.5px;letter-spacing:.03em}
+  .pick h3{font-size:12.5px;line-height:1.4}
+  .pick p{font-size:10.5px;line-height:1.6}
+  /* やりたいことも 2 列 */
+  .wishes{gap:8px}
+  .wish{padding:9px 10px}
+  .wish b{font-size:12.5px}
+  .wish .q{font-size:10.5px}
+  .wish .a{font-size:11.5px}
+  .member dl{font-size:12px}
+  /* 工程表は「時刻｜予定＋メモ」の 2 列に畳む */
+  .sched thead{display:none}
+  .sched,.sched tbody{display:block}
+  .sched tr{display:grid;grid-template-columns:50px minmax(0,1fr);border-top:1px solid var(--line)}
+  .sched tr:first-child{border-top:0}
+  .sched td{border-top:0;padding:6px 8px}
+  .sched td.t{grid-row:1/span 2;width:auto;font-size:12px;padding-top:7px}
+  .sched td.c{display:none}
+  .sched td.p{width:auto;padding-bottom:0;font-size:12.5px}
+  .sched td.m{padding-top:1px;font-size:11px}
+  .day-head{padding:10px 14px}
+  .day-head .en{font-size:20px}
+  .day-head h3{font-size:13.5px}
+  .tab{padding:5px 11px}
+  .tab .en{font-size:14px}
+  .tab small{font-size:10.5px}
+  .opt ul{font-size:11.5px}
+  /* カレンダーは小さい文字で残す */
+  .cal{gap:3px}
+  .cal .d{min-height:50px;padding:4px 3px;border-radius:7px;gap:2px}
+  .cal .d .n{font-size:11.5px}
+  .cal .e{font-size:8.5px;line-height:1.22;padding:1px 2px;border-radius:4px;letter-spacing:-.02em}
+  .cal .h{font-size:9.5px;letter-spacing:.02em}
+  .cal .mon{font-size:12px;padding-top:4px}
+  .dl-list li{grid-template-columns:96px minmax(0,1fr);gap:8px;padding:8px 12px;font-size:12px}
+  .dl-list .when{font-size:12px}
+  .stats{gap:8px}
+  .stat{padding:9px 12px}
+  .stat .v{font-size:22px}
+  /* 服装は 2 列・アイコン左の横並び */
+  .wear{gap:8px}
+  .wear .w{flex-direction:row;text-align:left;align-items:center;padding:8px 10px;gap:8px}
+  .wear svg{width:34px;height:46px;flex:none}
+  .wear b{font-size:12px}
+  .wear span{font-size:11.5px}
+  .wear small{font-size:10px}
+  /* 予算の数字は 3 列 */
+  .figs{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .fig{padding:9px 10px}
+  .fig .k{font-size:10.5px;gap:4px;flex-wrap:wrap}
+  .fig .v{font-size:17px}
+  .fig .d{font-size:10px;line-height:1.45}
+  .trio{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .trio .card{padding:9px 10px;gap:4px}
+  .person h4{font-size:12px}
+  .person .v{font-size:18px}
+  .person small{font-size:9.5px;line-height:1.4}
+  .points li{font-size:12px;padding:9px 12px}
+  .rail{grid-auto-columns:minmax(170px,60%)}
+  .shop{padding:10px 12px}
+  .shop b{font-size:13px}
+  .shop p{font-size:11.5px}
+  .area-h .en{font-size:17px}
+  .todo li{grid-template-columns:22px minmax(0,1fr);padding:9px 2px}
+  .todo .meta{grid-column:2;flex-direction:row;gap:10px}
+  .todo .w{grid-column:2}
+  .todo .w b{font-size:13px}
+  .todo .w p{font-size:11.5px}
+  .prio{font-size:13.5px}
+  .mapcard{padding:6px}
+  .split-box{padding:16px 18px}
+  .split-box .en{font-size:20px}
+  .foot{padding:48px 0 40px}
+}
+</style>
+
+<!--
+  使い方
+  - {{...}} は build.py が差し替える：{{TRIP_TITLE}} はページ名、{{COVER}} {{T1}} {{T2}} {{T3}} は写真、{{MAP}} は地図 SVG
+  - 中身はすべて架空のサンプル（Aさん・X市など）。計画書（00〜07 の Markdown）の内容に置き換える
+  - Markdown の各ファイルがどのセクションに入るかは references/components.md の割り当て表を参照
+-->
+
+<!-- ========== 上部バー・メニュー ========== -->
+<div class="topbar">
+  <a class="brand" href="#top"><b>グループ名</b><span>AI TRAVEL</span></a>
+  <button class="menu-btn" id="menu-btn" type="button" aria-label="メニューを開く" aria-expanded="false" aria-controls="menu"><i></i></button>
+</div>
+<nav class="menu" id="menu" aria-label="目次" hidden>
+  <button class="menu-close" id="menu-close" type="button" aria-label="メニューを閉じる">×</button>
+  <div class="wrap">
+    <a href="#pickup"><span class="en">PICK UP!</span><span>この旅ならでは</span></a>
+    <a href="#overview"><span class="en">OVERVIEW</span><span>旅程サマリー・メンバー</span></a>
+    <a href="#map"><span class="en">ROUTE MAP</span><span>ルート図・所要時間</span></a>
+    <a href="#schedule"><span class="en">SCHEDULE</span><span>日別工程表・崩れたときの備え</span></a>
+    <a href="#calendar"><span class="en">CALENDAR</span><span>期限と期間中の出来事</span></a>
+    <a href="#weather"><span class="en">WEATHER</span><span>天気と服装</span></a>
+    <a href="#activity"><span class="en">ACTIVITY</span><span>アクティビティ</span></a>
+    <a href="#food"><span class="en">GOURMET</span><span>グルメ</span></a>
+    <a href="#stay"><span class="en">STAY &amp; MOVE</span><span>宿と交通</span></a>
+    <a href="#budget"><span class="en">BUDGET</span><span>予算・1人あたり</span></a>
+    <a href="#settle"><span class="en">SETTLEMENT</span><span>精算ルール</span></a>
+    <a href="#todo"><span class="en">TODO</span><span>決めること・やること</span></a>
+  </div>
+</nav>
+
+<!-- ========== ヒーロー ========== -->
+<header class="hero" id="top" style="background-image:url('{{COVER}}')">
+  <div class="wrap hero-copy">
+    <p class="hero-kicker">TRAVEL ITINERARY 2026</p>
+    <h1>X市・<br>Y温泉<small>2泊3日</small></h1>
+    <p class="hero-tag">旅の一言コピー（行程の要点を1〜2行で）。<br>例：港町の朝市から、山の湯へ。</p>
+    <p class="hero-who">Aさん（大阪）・Bさん（東京）・Cさん（福岡）　X駅で集合、Z空港で解散</p>
+  </div>
+  <div class="wrap hero-bottom">
+    <nav class="quick" aria-label="よく見る項目">
+      <a class="qp" href="#schedule"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>日程</a>
+      <a class="qp" href="#budget"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M9 9l3 3.5L15 9M12 12.5V17M9.5 14h5"/></svg>お金</a>
+      <a class="qp" href="#todo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 9l2 2 4-4M8 15h8"/></svg>やること</a>
+      <a class="qp" href="#map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 4l6 2 5-2v15l-5 2-6-2-5 2V6z"/><path d="M9 4v15M15 6v15"/></svg>ルート</a>
+    </nav>
+    <!-- 日程カード：data-start / data-end（YYYY-MM-DD）から「出発まであと◯日」を JS で計算する -->
+    <div class="hero-card" aria-label="旅の日程">
+      <p class="lb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>旅の日程</p>
+      <p class="dates"><span>6/13</span><i aria-hidden="true">▶▶</i><span>6/15</span></p>
+      <p class="cd" id="countdown" data-start="2026-06-13" data-end="2026-06-15">出発の 6/13（土）まで <b>—</b> 日</p>
+    </div>
+  </div>
+  <p class="hero-credit">Photo: <!-- 撮影者 (ライセンス) via Wikimedia Commons など --></p>
+</header>
+
+<!-- ========== PICK UP（00_サマリーの「この日ならでは」） ========== -->
+<section class="panel" id="pickup">
+  <div class="wrap split">
+    <div class="sh">
+      <p class="sh-en">PICK UP!</p>
+      <p class="sh-ja">この旅ならでは</p>
+      <p class="sh-desc">この日程だから出会える、<br>旅のみどころ。</p>
+      <p class="sh-note">期間中のイベント状況の結論を1〜2文で（例：大きな祭りとは重ならない）。</p>
+    </div>
+    <div class="body">
+      <ul class="picks">
+        <li class="pick">
+          <div class="ph"><img src="{{T1}}" alt="写真の説明"></div>
+          <div class="tx"><p class="tag">DAY1 ｜ PLACE</p><h3>トピックの見出し</h3><p>なぜこの日程ならではなのかを2〜3文で。数字（日付・時刻・料金）を入れる。</p></div>
+        </li>
+        <li class="pick">
+          <!-- 写真がないトピックは SVG のイラストでよい。preserveAspectRatio="xMidYMid slice" で枠いっぱいに -->
+          <div class="ph"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="夜空のイラスト"><rect width="400" height="300" fill="#0b2c45"/><g fill="#fff"><circle cx="60" cy="50" r="1.6"/><circle cx="140" cy="90" r="1.2"/><circle cx="230" cy="40" r="2"/><circle cx="310" cy="80" r="1.4"/><circle cx="360" cy="30" r="1.6"/><circle cx="100" cy="140" r="1.1"/><circle cx="270" cy="130" r="1.3"/></g><path d="M0 240c80-40 160-40 240-10s120 0 160-30v100H0z" fill="#062033"/></svg></div>
+          <div class="tx"><p class="tag">DAY1 NIGHT ｜ SKY</p><h3>月齢・天体のトピック</h3><p>例：満月の◯日後で月の出は◯時ごろ（概算）。それまでは星が見やすい。</p></div>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ========== OVERVIEW（00_サマリー） ========== -->
+<section class="panel white" id="overview">
+  <div class="wrap split">
+    <div class="sh">
+      <p class="sh-en">OVERVIEW</p>
+      <p class="sh-ja">旅程サマリー</p>
+      <p class="sh-desc">確定している手配を<br>一言で（例：宿と往路が確定）。</p>
+      <p class="sh-note">グループ名 AIトラベル部門 ／ Rev.N ／ 更新日。確定と見込を分けて書いています。</p>
+    </div>
+    <div class="body">
+      <div class="cards3">
+        <div class="card member">
+          <div class="who"><span class="avatar" style="background:#0d7ea3">A</span><div><b>Aさん</b><small>大阪から</small></div></div>
+          <dl><dt>往路</dt><dd>6/13 ◯◯便 9:00 → 10:10 <span class="st fx">確定</span></dd><dt>復路</dt><dd>6/15 未定 <span class="st uk">未確認</span></dd></dl>
+        </div>
+        <div class="card member">
+          <div class="who"><span class="avatar" style="background:#2bb5c4">B</span><div><b>Bさん</b><small>東京から</small></div></div>
+          <dl><dt>往路</dt><dd>6/13 新幹線 <span class="st td">未手配</span></dd><dt>担当</dt><dd>宿の予約</dd></dl>
+        </div>
+        <div class="card member">
+          <div class="who"><span class="avatar" style="background:#1e8f6e">C</span><div><b>Cさん</b><small>福岡から</small></div></div>
+          <dl><dt>往路</dt><dd>6/13 車</dd><dt>担当</dt><dd>運転</dd></dl>
+        </div>
+      </div>
+      <div class="facts">
+        <div><span class="k">期間</span><span class="v">2026/6/13(土)〜6/15(月) 2泊3日</span></div>
+        <div><span class="k">行先</span><span class="v">X市 → Y温泉 → Z市</span></div>
+        <div class="fx"><span class="k">宿泊</span><span class="v">6/13 ○○旅館 3名・1泊2食 <span class="st fx">確定</span></span></div>
+        <div class="td"><span class="k">移動</span><span class="v">レンタカー <span class="st td">未手配</span></span></div>
+      </div>
+      <div class="card">
+        <h4>まだ決まっていないこと</h4>
+        <ol class="steps">
+          <li><span class="n">1</span><div><b>決めること</b>と、その理由・依存関係 <span class="ref">TODO-01</span></div></li>
+          <li><span class="n">2</span><div><b>決めること</b> <span class="ref">TODO-02</span></div></li>
+        </ol>
+        <p class="note"><b>期限：</b>最も近い期限とキャンセル無料期限を日付で。</p>
+      </div>
+      <div class="body" style="gap:10px">
+        <h3 class="h3">この旅行でやりたいこと <small>LINE などで本人たちが挙げたもの</small></h3>
+        <div class="wishes">
+          <div class="wish fx"><b>やりたいこと <span class="st fx">確定</span></b><span class="q">誰が（日付「発言の要旨」）</span><span class="a">どこで叶えるか</span></div>
+          <div class="wish"><b>やりたいこと</b><span class="q">誰が（日付）</span><span class="a">どこで叶えるか／叶わない理由</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== ROUTE MAP（地図＋所要時間） ========== -->
+<section class="panel" id="map">
+  <div class="wrap split">
+    <div class="sh">
+      <p class="sh-en">ROUTE MAP</p>
+      <p class="sh-ja">ルート図</p>
+      <p class="sh-desc">集合から解散までの<br>動きを一枚で。</p>
+      <p class="sh-note">線の色の読み方（濃紺＝車、青＝予約済みの便、橙の破線＝未確認の移動）。</p>
+    </div>
+    <div class="body">
+      <div class="mapcard">{{MAP}}</div>
+      <p class="cap">出典表記（海岸線 © OpenStreetMap contributors (ODbL) など）。線は位置関係を示すもので、道路の形ではありません。</p>
+      <div class="cards2">
+        <div class="body" style="gap:10px">
+          <h3 class="h3">主な所要時間</h3>
+          <div class="tw"><table class="tbl" style="min-width:0">
+            <thead><tr><th>区間</th><th class="r">目安</th><th>いつ</th></tr></thead>
+            <tbody>
+              <tr><td>X駅 → Y温泉</td><td class="r">約60分</td><td>DAY1</td></tr>
+              <tr class="fx"><td><b>Y温泉 → Z空港</b></td><td class="r"><b>約1時間30分</b></td><td>DAY3</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+        <div class="body" style="gap:10px">
+          <h3 class="h3">道路・交通の状況</h3>
+          <div class="facts one">
+            <div><span class="k">区間</span><span class="v">通行止め・工事・運休などの状況（調査日つき）</span></div>
+          </div>
+          <p class="note"><b>1日の運転量：</b>DAY1 約◯時間／DAY2 約◯時間。詰め込みすぎかの判定を書く。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== SCHEDULE（01_日別工程表）DAY タブ＋小さめの表 ========== -->
+<section class="panel white" id="schedule">
+  <div class="wrap split">
+    <div class="sh">
+      <p class="sh-en">SCHEDULE</p>
+      <p class="sh-ja">日別工程表</p>
+      <p class="sh-desc">青と橙の予定だけ守れば、<br>旅程は成り立ちます。</p>
+      <p class="sh-note">白い予定（AI提案）は差し替え自由。時刻はすべて現地時間。</p>
+      <div class="legend"><span><span class="st fx">確定</span> 予約済み</span><span><span class="st td">未手配</span> これから</span><span><span class="st ai">AI提案</span> 差し替え自由</span></div>
+    </div>
+    <div class="body">
+      <div class="tabs" role="tablist" aria-label="日付">
+        <button class="tab" role="tab" type="button" id="tab-d1" aria-controls="d1" aria-selected="true"><span class="en">DAY1</span><small>6/13 土</small></button>
+        <button class="tab" role="tab" type="button" id="tab-d2" aria-controls="d2" aria-selected="false"><span class="en">DAY2</span><small>6/14 日</small></button>
+      </div>
+
+      <div class="day" id="d1" role="tabpanel" aria-labelledby="tab-d1">
+        <div class="day-head"><div><p class="en">DAY 1</p><h3>6月13日（土） X市 → Y温泉</h3></div><p class="stay">泊：○○旅館（3名） <span class="st fx">確定</span></p></div>
+        <!-- 行の class と区分を揃える：fx＝確定／td＝未手配／ai＝AI提案。行は時刻の昇順 -->
+        <div class="tw"><table class="tbl sched">
+          <thead><tr><th class="t">時刻</th><th class="c">区分</th><th>予定</th><th>メモ</th></tr></thead>
+          <tbody>
+            <tr class="fx"><td class="t">9:00</td><td class="c"><span class="st fx">確定</span></td><td class="p"><span class="ic">✈</span><b>Aさん：大阪 → X市　◯◯便</b></td><td class="m">10:10 着</td></tr>
+            <tr class="td"><td class="t">未定</td><td class="c"><span class="st td">未手配</span></td><td class="p"><span class="ic">🚗</span><b>レンタカー受取</b></td><td class="m">営業所・時刻は ※未確認 <span class="ref">TODO-03</span></td></tr>
+            <tr class="ai"><td class="t">12:00</td><td class="c"><span class="st ai">AI提案</span></td><td class="p"><span class="ic">🍜</span><b>昼食：候補の店</b></td><td class="m">定休日・予約要否</td></tr>
+            <tr class="fx"><td class="t">15:00</td><td class="c"><span class="st fx">確定</span></td><td class="p"><span class="ic">🏨</span><b>チェックイン</b></td><td class="m">IN／OUT 時刻・電話番号（メンバー内の版のみ）</td></tr>
+          </tbody>
+        </table></div>
+        <p class="dnote"><b>この日の注意：</b>早朝発・荷物・遅延時の判断ライン（例：◯時までに空港を出れば夕食に間に合う）。</p>
+      </div>
+
+      <div class="day" id="d2" role="tabpanel" aria-labelledby="tab-d2">
+        <div class="day-head"><div><p class="en">DAY 2</p><h3>6月14日（日） Y温泉 → Z市</h3></div><p class="stay">泊：Z市（3名） <span class="st td">未手配</span></p></div>
+        <div class="tw"><table class="tbl sched">
+          <thead><tr><th class="t">時刻</th><th class="c">区分</th><th>予定</th><th>メモ</th></tr></thead>
+          <tbody>
+            <tr class="ai"><td class="t">7:00</td><td class="c"><span class="st ai">AI提案</span></td><td class="p"><span class="ic">♨</span><b>朝湯</b></td><td class="m"></td></tr>
+          </tbody>
+        </table></div>
+        <!-- 同じ時間帯にしか入らない 2 案は「どちらか一方」で並べ、推す方に rec を付ける -->
+        <div class="opts">
+          <div class="opt rec"><div class="opt-h"><span>①案 ｜ 名前</span><small>推し・理由を一言</small></div><ul><li><span class="en">10:00</span><span>予定</span></li><li><span class="en">12:00</span><span>予定</span></li></ul></div>
+          <div class="opt"><div class="opt-h"><span>②案 ｜ 名前</span><small>特徴を一言</small></div><ul><li><span class="en">10:00</span><span>予定</span></li></ul></div>
+        </div>
+        <p class="dnote"><b>①案と②案のどちらにするか：</b>判断材料と推す理由、判断期限 <span class="ref">TODO-05</span>。</p>
+      </div>
+
+      <details class="more">
+        <summary>崩れたときの備え（欠航・悪天候・満席）</summary>
+        <div class="in">
+          <div class="tw"><table class="tbl">
+            <thead><tr><th style="width:28%">何が起きたら</th><th>どうする</th></tr></thead>
+            <tbody>
+              <tr class="td"><td><b>往路の便が欠航</b></td><td>代替便・代替手段と、間に合う判断ライン</td></tr>
+              <tr><td><b>雨</b></td><td>屋内の代替案</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ========== CALENDAR（00_サマリーのカレンダー・イベント、07_TODO の期限） ========== -->
+<section class="panel" id="calendar">
+  <div class="wrap split">
+    <div class="sh">
+      <p class="sh-en">CALENDAR</p>
+      <p class="sh-ja">期限と期間中の出来事</p>
+      <p class="sh-desc">一番近い期限を<br>一言で。</p>
+      <p class="sh-note">赤は期限、紺は旅行中。「※」は未確認の期限。</p>
+    </div>
+    <div class="body">
+      <!-- ラベルは 6〜8 文字に縮める（スマホでは 8.5px の小さい文字で表示される） -->
+      <div class="cal" role="group" aria-label="2026年6月">
+        <span class="h sun">SUN</span><span class="h">MON</span><span class="h">TUE</span><span class="h">WED</span><span class="h">THU</span><span class="h">FRI</span><span class="h sat">SAT</span>
+        <span class="mon">JUNE 2026</span>
+        <div class="d sun"><span class="n">7</span></div><div class="d"><span class="n">8</span></div><div class="d today"><span class="n">9</span><span class="e in">今日 Rev.N</span></div>
+        <div class="d"><span class="n">10</span><span class="e dl">宿 無料取消〆 ※</span></div><div class="d"><span class="n">11</span></div><div class="d"><span class="n">12</span><span class="e in">直前確認</span></div><div class="d sat trip"><span class="n">13</span><span class="e in">DAY1 Y温泉泊</span></div>
+        <div class="d sun trip"><span class="n">14</span><span class="e in">DAY2 Z市泊</span></div><div class="d trip"><span class="n">15</span><span class="e in">DAY3 帰路</span></div>
+        <div class="d"><span class="n">16</span></div><div class="d"><span class="n">17</span></div><div class="d"><span class="n">18</span></div><div class="d"><span class="n">19</span></div><div class="d sat"><span class="n">20</span></div>
+      </div>
+      <h3 class="h3">期限</h3>
+      <ul class="dl-list">
+        <li class="td"><span class="when">6/10（水）</span><span>宿の無料キャンセル期限（※未確認）＝人数の最終確定 <span class="ref">TODO-06</span></span></li>
+        <li class="fx"><span class="when">6/1（月）</span><span>済んだ手配（手配済みは青）</span></li>
+      </ul>
+      <h3 class="h3">期間前後の出来事</h3>
+      <div class="tw"><table class="tbl">
+        <thead><tr><th style="width:30%">項目</th><th style="width:20%">日付</th><th>関係</th></tr></thead>
+        <tbody><tr><td>イベント名</td><td>6/6〜7</td><td>旅行の1週間前。混雑には関係なし</td></tr></tbody>
+      </table></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== WEATHER（00_サマリーの時期の特性） ========== -->
+<section class="panel white" id="weather">
+  <div class="wrap split">
+    <div class="sh">
+      <p class="sh-en">WEATHER</p>
+      <p class="sh-ja">天気と服装</p>
+      <p class="sh-desc">服装の結論を<br>一言で。</p>
+      <p class="sh-note">その時期特有のリスク（台風・雪・紅葉渋滞など）。</p>
+    </div>
+    <div class="body">
+      <div class="stats">
+        <div class="stat"><span class="k">日最高気温 平均</span><span class="v">24.0<small>℃</small></span><span class="d">観測地点・月</span></div>
+        <div class="stat"><span class="k">日最低気温 平均</span><span class="v">16.5<small>℃</small></span><span class="d">観測地点・月</span></div>
+        <div class="stat"><span class="k">DAY1 日の入</span><span class="v">19:10</span><span class="d">日の出 4:50（計算値）</span></div>
+        <div class="stat"><span class="k">月齢</span><span class="v">7.5</span><span class="d">上弦のころ</span></div>
+      </div>
+      <!-- 服装のイラスト（人のアイコン 2 種＋持ち物 2 種）。説明は短く（1 行 10 文字前後） -->
+      <div class="wear"><div class="w"><svg viewBox="0 0 60 80" aria-hidden="true"><rect x="22" y="50" width="7" height="22" rx="3" fill="#0f3d5c"/><rect x="31" y="50" width="7" height="22" rx="3" fill="#0f3d5c"/><ellipse cx="25" cy="74" rx="6" ry="3" fill="#1b2733"/><ellipse cx="35" cy="74" rx="6" ry="3" fill="#1b2733"/><rect x="12" y="25" width="7" height="22" rx="3.5" fill="#0d7ea3"/><rect x="41" y="25" width="7" height="22" rx="3.5" fill="#0d7ea3"/><circle cx="15.5" cy="49" r="3" fill="#f1d2b3"/><circle cx="44.5" cy="49" r="3" fill="#f1d2b3"/><path d="M20 23h20l1 29H19z" fill="#ffffff" stroke="#cfd9e0"/><path d="M19 23h9l-2 29h-8z" fill="#0d7ea3"/><path d="M41 23h-9l2 29h8z" fill="#0d7ea3"/><circle cx="30" cy="12" r="8" fill="#f1d2b3"/><path d="M22 11a8 8 0 0 1 16 0c-3-3-13-3-16 0z" fill="#3b2a20"/></svg><div><b>日中 ◯〜◯℃</b><span>服装を一言</span><small>どこで</small></div></div><div class="w"><svg viewBox="0 0 60 80" aria-hidden="true"><rect x="22" y="50" width="7" height="22" rx="3" fill="#0f3d5c"/><rect x="31" y="50" width="7" height="22" rx="3" fill="#0f3d5c"/><ellipse cx="25" cy="74" rx="6" ry="3" fill="#1b2733"/><ellipse cx="35" cy="74" rx="6" ry="3" fill="#1b2733"/><rect x="9" y="24" width="10" height="23" rx="5" fill="#e2664a"/><rect x="41" y="24" width="10" height="23" rx="5" fill="#e2664a"/><circle cx="14" cy="49" r="3" fill="#f1d2b3"/><circle cx="46" cy="49" r="3" fill="#f1d2b3"/><rect x="16" y="22" width="28" height="31" rx="8" fill="#e2664a"/><path d="M17 31h26M17 39h26M17 47h26" stroke="#f6b5a5" stroke-width="1.3"/><line x1="30" y1="24" x2="30" y2="52" stroke="#b8462c" stroke-width="1"/><circle cx="30" cy="12" r="8" fill="#f1d2b3"/><path d="M21.5 11a8.5 8.5 0 0 1 17 0z" fill="#0f3d5c"/><circle cx="30" cy="2.6" r="2.6" fill="#0f3d5c"/><rect x="21" y="20" width="18" height="5" rx="2" fill="#b8860b"/><rect x="32" y="23" width="5" height="12" rx="1.5" fill="#b8860b"/></svg><div><b>朝晩 ◯〜◯℃</b><span>防寒を一言</span><small>どこで冷えるか</small></div></div><div class="w"><svg viewBox="0 0 60 80" aria-hidden="true"><path d="M22 17c-3-3 3-5 0-8M30 17c-3-3 3-5 0-8M38 17c-3-3 3-5 0-8" stroke="#e2664a" stroke-width="1.8" fill="none" stroke-linecap="round"/><rect x="13" y="21" width="34" height="17" rx="3" fill="#2bb5c4"/><path d="M13 27h34" stroke="#ffffff" stroke-width="1.6"/><path d="M5 60c10 0 16-10 24-10 6 0 10 4 18 6 5 1 8 3 8 7v2H5z" fill="#0f3d5c"/><rect x="5" y="64" width="51" height="5" rx="2" fill="#cfd9e0"/><path d="M27 53c3 2 7 3 10 3" stroke="#2bb5c4" stroke-width="1.5" fill="none"/></svg><div><b>湯めぐり</b><span>脱ぎ履きしやすい靴</span><small>タオルも</small></div></div><div class="w"><svg viewBox="0 0 60 80" aria-hidden="true"><path d="M12 22h36v10l-4 26H33l-3-16-3 16H16l-4-26z" fill="#0d7ea3"/><path d="M12 26h36" stroke="#0f3d5c" stroke-width="3.2"/><path d="M28 27l-2 6M32 27l2 6" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round"/><path d="M5 70c5-4 9 4 14 0s9 4 14 0 9 4 14 0 7 3 9 1" stroke="#2bb5c4" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg><div><b>プール・海</b><span>水着を持参</span><small>必要な日だけ</small></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== ACTIVITY（05_アクティビティ） ========== -->
+<section class="panel" id="activity">
+  <div class="wrap split">
+    <div class="sh">
+      <p class="sh-en">ACTIVITY</p>
+      <p class="sh-ja">アクティビティ</p>
+      <p class="sh-desc">候補の特徴を<br>一言で。</p>
+      <p class="sh-note">料金・時間は調査日時点。※未確認 は直前に公式情報で確認。</p>
+    </div>
+    <div class="body">
+      <h3 class="h3">エリア名 <small>DAY1</small></h3>
+      <div class="cards2">
+        <div class="card"><h4>候補名</h4><p>料金・所要・営業時間・予約要否・その時期に催行しているか。</p></div>
+        <div class="card"><h4>候補名</h4><p>同上。</p></div>
+      </div>
+      <div class="tw"><table class="tbl">
+        <thead><tr><th style="width:28%">候補</th><th style="width:14%">いつ</th><th style="width:14%">料金</th><th>メモ</th></tr></thead>
+        <tbody><tr><td>候補名</td><td>DAY2 午前</td><td>500円</td><td>強風で閉鎖あり</td></tr></tbody>
+      </table></div>
+      <p class="note"><b>DAY2 の午前は「①案」か「②案」のどちらか一方です。</b>推す方と理由、判断期限。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ========== GOURMET（04_グルメ） エリアごとに横スクロール ========== -->
+<section class="panel white" id="food">
+  <div class="wrap split">
+    <div class="sh">
+      <p class="sh-en">GOURMET</p>
+      <p class="sh-ja">グルメ</p>
+      <p class="sh-desc">食のテーマを<br>一言で。</p>
+      <p class="sh-note">評価の見方（サイト名・点数と口コミ件数・調査日）。定休日と祝日営業の注意。</p>
+    </div>
+    <div class="body">
+      <div class="cards2">
+        <div class="card fx"><h4>DAY1 夕食 <span class="st fx">確定</span></h4><p>宿の食事など、確定している食事。</p></div>
+        <div class="card fx"><h4>DAY2 朝食 <span class="st fx">確定</span></h4><p>同上。</p></div>
+      </div>
+      <div class="area">
+        <div class="area-h"><span class="en">X CITY</span><b>X市</b><small>DAY1 昼・夜</small></div>
+        <div class="rail">
+          <div class="shop"><div class="top"><b>店名</b><span class="score">3.70<small>500件</small></span></div><p>ジャンル・予算帯・定休日。<b>強調したい注意</b></p></div>
+          <div class="shop"><div class="top"><b>店名</b><span class="score">3.62<small>120件</small></span></div><p><span class="closed">この日は定休</span></p></div>
+        </div>
+      </div>
+      <p class="cap">出典と調査日。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ========== STAY & MOVE（06_宿とレンタカー） ========== -->
+<section class="panel" id="stay">
+  <div class="wrap split">
+    <div class="sh">
+      <p class="sh-en">STAY &amp; MOVE</p>
+      <p class="sh-ja">宿と交通</p>
+      <p class="sh-desc">宿と足の状況を<br>一言で。</p>
+    </div>
+    <div class="body">
+      <div class="card fx">
+        <h4>○○旅館 <span class="st fx">確定</span></h4>
+        <div class="facts">
+          <div><span class="k">予約</span><span class="v">予約サイト・予約者（予約番号はメンバー内の版のみ）</span></div>
+          <div><span class="k">料金</span><span class="v">総額と1人あたり</span></div>
+          <div class="td"><span class="k">キャンセル</span><span class="v">無料期限（日付）</span></div>
+        </div>
+      </div>
+      <div class="cards2">
+        <div class="card td"><h4>DAY2 の宿 <span class="st td">未手配</span></h4><p>選ぶときの判断軸を番号つきで。</p></div>
+        <div class="card"><h4>運転のポイント</h4><p>運転者・補償・道路の注意。</p></div>
+      </div>
+      <div class="tw"><table class="tbl">
+        <thead><tr><th>区間</th><th>手段</th><th>時刻・所要</th><th>メモ</th></tr></thead>
+        <tbody>
+          <tr class="fx"><td><b>大阪 → X市（Aさん）</b></td><td>◯◯便</td><td>9:00 → 10:10</td><td>予約済み</td></tr>
+          <tr class="td"><td>東京 → X市（Bさん）</td><td>新幹線 ※未確認</td><td>—</td><td><span class="ref">TODO-02</span></td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== BUDGET（02_予算・03_精算ルールの個人別） ========== -->
+<section class="panel white" id="budget">
+  <div class="wrap split">
+    <div class="sh">
+      <p class="sh-en">BUDGET</p>
+      <p class="sh-ja">予算</p>
+      <p class="sh-desc">1人あたりの目安を<br>一言で。</p>
+      <p class="sh-note">確定（実額確認済み）と見込（試算）を分けている。</p>
+    </div>
+    <div class="body">
+      <div class="figs">
+        <div class="fig"><span class="k"><span class="st fx">確定</span>現地費用</span><span class="v">60,000<small>円</small></span><span class="d">内訳を一言</span></div>
+        <div class="fig"><span class="k"><span class="st ai">見込</span>現地費用</span><span class="v">80,000<small>円</small></span><span class="d">内訳を一言</span></div>
+        <div class="fig sum"><span class="k">合計（概算）</span><span class="v">140,000<small>円</small></span><span class="d">何を含まないか</span></div>
+      </div>
+      <div class="cards3 trio">
+        <div class="card person"><h4>Aさん</h4><span class="v">60,000<small>円</small></span><small>Ⓐ 20,000 ＋ Ⓑ 37,000 ＋ Ⓒ 3,000</small></div>
+        <div class="card person"><h4>Bさん</h4><span class="v">40,000<small>円</small></span><small>Ⓑ 37,000 ＋ Ⓒ 3,000</small></div>
+        <div class="card person"><h4>Cさん</h4><span class="v">40,000<small>円</small></span><small>Ⓑ 37,000 ＋ Ⓒ 3,000</small></div>
+      </div>
+      <h3 class="h3">内訳</h3>
+      <div class="tw"><table class="tbl">
+        <thead><tr><th style="width:38%">項目</th><th class="r">金額</th><th>状態</th><th>算出根拠</th></tr></thead>
+        <tbody>
+          <tr class="fx"><td><span class="sym sB">Ⓑ</span> <b>宿（2泊・3名）</b></td><td class="r"><b>60,000</b></td><td><span class="st fx">実額</span></td><td>Bさんが立替・支払済。1人 20,000円</td></tr>
+          <tr><td><span class="sym sB">Ⓑ</span> レンタカー・ガソリン</td><td class="r">20,000</td><td><span class="st ai">見込</span></td><td>算出根拠を必ず書く</td></tr>
+          <tr><td><span class="sym sB">Ⓑ</span> 食費</td><td class="r">31,000</td><td><span class="st ai">見込</span></td><td>回数 × 単価 × 人数</td></tr>
+          <tr><td><span class="sym sA">Ⓐ</span> Aさんの往復</td><td class="r">20,000</td><td><span class="st ai">見込</span></td><td>Aさんのみ</td></tr>
+          <tr><td><span class="sym sC">Ⓒ</span> お土産</td><td class="r">9,000</td><td><span class="st ai">見込</span></td><td>1人 3,000円×3名</td></tr>
+          <tr class="tot"><td>合計</td><td class="r">140,000</td><td>—</td><td>確定 60,000 ＋ 見込 80,000</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== SETTLEMENT（03_精算ルール） ========== -->
+<section class="panel sea" id="settle">
+  <div class="wrap split">
+    <div class="sh">
+      <p class="sh-en long">SETTLEMENT</p>
+      <p class="sh-ja">精算ルール</p>
+      <p class="sh-desc">「ここは俺が払う」で<br>終わらせない。</p>
+      <p class="sh-note">本書からの提案で、まだ合意事項ではない場合はそう書く。</p>
+    </div>
+    <div class="body">
+      <div class="cards3 rules">
+        <div class="card a"><span class="sym sA">Ⓐ 各自負担</span><h4>出発地 ⇔ 目的地</h4><p>割り勘にしない。</p></div>
+        <div class="card"><span class="sym sB">Ⓑ 等分</span><h4>現地に着いてからの費用</h4><p>その場にいた全員で等分。</p></div>
+        <div class="card c"><span class="sym sC">Ⓒ 個人負担</span><h4>自分だけの支出</h4><p>割り勘に入れない。</p></div>
+      </div>
+      <!-- 割り勘ルームのリンク（任意）。URL を載せる版はメンバー内に限る -->
+      <div class="split-box">
+        <p class="en">EXPENSE ROOM</p>
+        <p>割り勘アプリのルーム名・メンバー・記録件数（確認日）。</p>
+        <a class="url" href="https://example.com/" target="_blank" rel="noopener">https://example.com/</a>
+        <p class="warn">⚠ まだ登録されていない支払済みの項目。</p>
+      </div>
+      <div class="card">
+        <h4>現時点の立替バランス（支払済みのみ）</h4>
+        <div class="tw"><table class="tbl">
+          <thead><tr><th>誰</th><th>立て替えたもの</th><th class="r">立替額</th><th class="r">負担</th><th>差引・精算</th></tr></thead>
+          <tbody>
+            <tr class="fx"><td><b>Bさん</b></td><td>宿</td><td class="r">60,000</td><td class="r">20,000</td><td class="pos">＋40,000 受取</td></tr>
+            <tr class="td"><td><b>Aさん</b></td><td>—</td><td class="r">0</td><td class="r">20,000</td><td class="neg">▲20,000（Bさんへ）</td></tr>
+            <tr class="td"><td><b>Cさん</b></td><td>—</td><td class="r">0</td><td class="r">20,000</td><td class="neg">▲20,000（Bさんへ）</td></tr>
+            <tr class="tot"><td>合計</td><td>—</td><td class="r">60,000</td><td class="r">60,000</td><td>収支一致（40,000 − 20,000 × 2 ＝ 0）</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <h4>この旅行で出てきそうな論点</h4>
+        <ul class="points"><li><b>論点</b><span>扱い（会話での口約束との差異もここに）</span></li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== TODO（07_TODO） ========== -->
+<section class="panel white" id="todo">
+  <div class="wrap split">
+    <div class="sh">
+      <p class="sh-en">TODO</p>
+      <p class="sh-ja">決めること・やること</p>
+      <p class="sh-desc">まず何からやるかを<br>一言で。</p>
+      <p class="sh-note">番号は計画書（07_TODO.md）と同じ。</p>
+    </div>
+    <div class="body">
+      <div class="body" style="gap:8px">
+        <p class="prio"><span class="p r">NOW</span>今週中（〜日付）</p>
+        <ul class="todo">
+          <li class="hot"><span class="chk"></span><span class="meta"><span class="id">TODO-01</span><span class="who">Aさん</span></span><span class="w"><b>やること（期限が近いものは hot）</b><p>詳細・判断基準</p></span></li>
+          <li class="done"><span class="chk"></span><span class="meta"><span class="id">TODO-02</span><span class="who">Bさん</span></span><span class="w"><b>済んだこと（done）</b><p>いつ済んだか</p></span></li>
+        </ul>
+      </div>
+      <div class="body" style="gap:8px">
+        <p class="prio"><span class="p y">SOON</span>中期</p>
+        <ul class="todo"><li><span class="chk"></span><span class="meta"><span class="id">TODO-03</span><span class="who">全員</span></span><span class="w"><b>やること</b><p>詳細</p></span></li></ul>
+      </div>
+      <div class="body" style="gap:8px">
+        <p class="prio"><span class="p g">BEFORE GO</span>出発直前</p>
+        <ul class="todo"><li class="hot"><span class="chk"></span><span class="meta"><span class="id">TODO-04</span><span class="who">全員</span></span><span class="w"><b>キャンセル無料期限（日付）</b><p>人数・日程の最終確定ライン</p></span></li></ul>
+      </div>
+      <p class="note ok"><b>済んだこと：</b>日付つきで列挙。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ========== フッター ========== -->
+<footer class="panel navy foot">
+  <div class="wrap">
+    <p class="brandline">グループ名　AI TRAVEL</p>
+    <p style="margin-top:6px;font-size:13px">旅行名 旅行計画書 ／ Rev.N ／ 更新日 ／ 金額は税込・円 ／ メンバー内用</p>
+    <div class="grid">
+      <div><p><b>この計画書について</b></p><p>何をもとに作ったか、調査日、載せていない情報（予約番号など）、共有範囲の注意。</p></div>
+      <div><p><b>出典</b></p><ul><li><a href="https://example.com/" target="_blank" rel="noopener">公式サイトなど</a></li></ul><p style="margin-top:10px;font-size:12px;opacity:.8">Photos: 撮影者 (ライセンス) — via Wikimedia Commons　Map: 海岸線 © OpenStreetMap contributors (ODbL)</p></div>
+    </div>
+    <a class="totop" href="#top">PAGE TOP ↑</a>
+  </div>
+</footer>
+
+<script>
+(function(){
+  // メニュー
+  var btn = document.getElementById('menu-btn'), menu = document.getElementById('menu'), close = document.getElementById('menu-close');
+  function setMenu(open){ menu.hidden = !open; btn.setAttribute('aria-expanded', open ? 'true' : 'false'); document.body.style.overflow = open ? 'hidden' : ''; if (open) close.focus(); else btn.focus(); }
+  btn.addEventListener('click', function(){ setMenu(menu.hidden); });
+  close.addEventListener('click', function(){ setMenu(false); });
+  menu.addEventListener('click', function(e){ if (e.target.closest('a')) setMenu(false); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !menu.hidden) setMenu(false); });
+
+  // DAY タブ（JS が動かないときは全日を縦に並べたまま）
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+  function select(t){ tabs.forEach(function(x){ var on = x === t; x.setAttribute('aria-selected', on ? 'true' : 'false'); x.tabIndex = on ? 0 : -1; document.getElementById(x.getAttribute('aria-controls')).hidden = !on; }); }
+  tabs.forEach(function(t, i){
+    t.addEventListener('click', function(){ select(t); });
+    t.addEventListener('keydown', function(e){ var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) { var n = tabs[(i + d + tabs.length) % tabs.length]; select(n); n.focus(); } });
+  });
+  if (tabs.length) select(tabs[0]);
+
+  // 出発までの日数（data-start / data-end は YYYY-MM-DD）
+  var cd = document.getElementById('countdown');
+  if (cd && cd.dataset.start) {
+    function d(s){ var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+    var now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var start = d(cd.dataset.start), end = d(cd.dataset.end || cd.dataset.start);
+    var days = Math.round((start - today) / 86400000);
+    var label = (start.getMonth() + 1) + '/' + start.getDate() + '（' + '日月火水木金土'[start.getDay()] + '）';
+    if (days > 0) cd.innerHTML = '出発の ' + label + ' まで <b>' + days + '</b> 日';
+    else if (today <= end) cd.innerHTML = '<b>旅行中</b> いってらっしゃい';
+    else cd.textContent = 'おかえりなさい。精算は済みましたか？';
+  }
+})();
+</script>

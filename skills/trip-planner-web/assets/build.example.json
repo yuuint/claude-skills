@@ -1,0 +1,16 @@
+{
+  "src": "web.html",
+  "title": "グループ名 旅行名",
+  "out_web": "../web/しおり.html",
+  "out_one": "../しおり.html",
+  "images": {
+    "{{COVER}}": "pics/cover.jpg",
+    "{{T1}}": "pics/t1.jpg",
+    "{{T2}}": "pics/t2.jpg",
+    "{{T3}}": "pics/t3.jpg"
+  },
+  "svgs": {
+    "{{MAP}}": "geo/route-map.svg"
+  },
+  "private": ["<メンバーの本名>", "<予約番号の文字列>"]
+}

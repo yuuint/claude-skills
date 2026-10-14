@@ -1,0 +1,171 @@
+{
+  "title": "ルート図（例：北海道 道央）",
+  "bbox": [
+    139.7,
+    41.9,
+    143.5,
+    44.1
+  ],
+  "size": [
+    900,
+    640
+  ],
+  "scale_km": 50,
+  "land_fill": "#eef1ec",
+  "labels": [
+    {
+      "text": "北 海 道",
+      "lon": 142.6,
+      "lat": 42.9,
+      "size": 30,
+      "fill": "#b9c5d0"
+    },
+    {
+      "text": "日本海",
+      "lon": 140.3,
+      "lat": 43.6,
+      "size": 13
+    },
+    {
+      "text": "太平洋",
+      "lon": 142.3,
+      "lat": 42.15,
+      "size": 13
+    }
+  ],
+  "points": [
+    {
+      "id": "CTS",
+      "kind": "airport",
+      "lon": 141.6923,
+      "lat": 42.7752,
+      "name": "新千歳空港",
+      "note": "DAY1 集合",
+      "anchor": "bottom"
+    },
+    {
+      "id": "sapporo",
+      "kind": "stay",
+      "fixed": true,
+      "lon": 141.3544,
+      "lat": 43.0687,
+      "name": "札幌",
+      "note": "DAY1 泊（確定）",
+      "anchor": "left"
+    },
+    {
+      "id": "otaru",
+      "kind": "minor",
+      "lon": 140.9947,
+      "lat": 43.1907,
+      "name": "小樽",
+      "anchor": "left"
+    },
+    {
+      "id": "furano",
+      "kind": "stay",
+      "lon": 142.3832,
+      "lat": 43.342,
+      "name": "富良野",
+      "note": "DAY2 泊（未手配）",
+      "anchor": "right"
+    },
+    {
+      "id": "AKJ",
+      "kind": "airport",
+      "lon": 142.4475,
+      "lat": 43.6708,
+      "name": "旭川空港",
+      "note": "DAY3 解散",
+      "anchor": "right"
+    },
+    {
+      "id": "asahikawa",
+      "kind": "station",
+      "lon": 142.365,
+      "lat": 43.763,
+      "name": "旭川駅",
+      "anchor": "left"
+    }
+  ],
+  "drive": [
+    {
+      "via": [
+        "CTS",
+        "sapporo",
+        "otaru"
+      ]
+    },
+    {
+      "via": [
+        "otaru",
+        "sapporo",
+        "furano",
+        "AKJ"
+      ]
+    }
+  ],
+  "day_tags": [
+    {
+      "text": "DAY1",
+      "lon": 141.5,
+      "lat": 42.92
+    },
+    {
+      "text": "DAY2",
+      "lon": 141.9,
+      "lat": 43.25
+    }
+  ],
+  "rails": [
+    {
+      "via": [
+        "sapporo",
+        "asahikawa"
+      ],
+      "status": "todo",
+      "label": [
+        "Cさん JR（※未確認）"
+      ],
+      "label_at": [
+        141.95,
+        43.62
+      ],
+      "anchor": "end"
+    }
+  ],
+  "flights": [
+    {
+      "from": "HND",
+      "from_lonlat": [
+        139.7811,
+        35.5533
+      ],
+      "to": "CTS",
+      "status": "fixed",
+      "bend": 0.05,
+      "arrow_t": 0.9,
+      "label": [
+        "✈ DAY1 Aさん ◯◯便",
+        "羽田 9:00 → 新千歳 10:35"
+      ],
+      "label_dy": 0
+    },
+    {
+      "from": "AKJ",
+      "to": "ITM",
+      "to_lonlat": [
+        135.4382,
+        34.7855
+      ],
+      "status": "todo",
+      "bend": 0.32,
+      "arrow_t": 0.1,
+      "label": [
+        "DAY3 Bさん 旭川 → 伊丹",
+        "（便は ※未確認）"
+      ],
+      "label_dy": -26
+    }
+  ]
+}

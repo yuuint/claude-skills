@@ -11,6 +11,7 @@ Claude Code / Claude アプリで使える **Agent Skills** の公開コレク�
 |---|---|---|
 | [trip-planner](skills/trip-planner/) | 旅行 | 複数人の国内旅行の計画書を Markdown 一式で作成・改訂。日別工程表（確定／未手配／提案の区分）、確定額と見込額を分けた予算、出発地の違いを考慮した割り勘精算、グルメ・アクティビティ候補、期限を逆算した TODO まで。 |
 | [trip-planner-pdf](skills/trip-planner-pdf/) | 旅行 | 上記の Markdown 一式を A4 の提案書スタイル PDF に組み上げる。印刷用 CSS とコンポーネント集つき。Chrome のヘッドレス印刷を使うため追加インストール不要。 |
+| [trip-planner-web](skills/trip-planner-web/) | 旅行 | 上記の Markdown 一式を、印刷用のページ区切りのない Web 版のしおり（スマホ対応の 1 枚のページ）に組み上げる。全面写真のヒーロー、角丸パネルのセクション、DAY タブ付きの小さめの工程表、横スクロールの店カード、地方全体と飛行機の線を描いたルート図。アーティファクト用と単体で開ける HTML を同時に出力し、375px／1280px でのはみ出し・高さを自動で検品する。 |
 | [trip-map](skills/trip-map/) | 旅行 | 旅程に載せる地図を SVG で生成。広域ルート図（Natural Earth）、海岸線つきエリア地図（OpenStreetMap）、路線模式図の3種類。Python 標準ライブラリのみで動作。 |
 | [app-store-submission](skills/app-store-submission/) | アプリ開発 | App Store Connect / Google Play Console の全入力項目を、値付きのチェックリストに落とす。コード外の申請ブロッカー（プライバシーポリシー、プライバシーマニフェスト、フィーチャーグラフィック）を先に洗い出し、広告・解析 SDK とプライバシー申告の矛盾を潰す。一般アプリが実際に落ちるリジェクト条項の事例集つき。 |
 | [aso-store-copy](skills/aso-store-copy/) | アプリ開発 | ストア掲載コピー（アプリ名・サブタイトル・キーワード・説明文）を作成。App Store と Google Play で検索インデックスの仕組みが違う点を踏まえて欄ごとに語を配分し、実在しない機能を書かないための禁則を先に決める。 |
