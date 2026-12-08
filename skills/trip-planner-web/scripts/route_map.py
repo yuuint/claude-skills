@@ -29,6 +29,7 @@ import sys
 def import_geo():
     here = os.path.dirname(os.path.realpath(__file__))
     cands = [os.environ.get("TRIP_MAP_SCRIPTS"),
+             here,  # claude.ai 用の zip では geo.py を同じフォルダに同梱する
              os.path.join(here, "..", "..", "trip-map", "scripts"),
              os.path.expanduser("~/.claude/skills/trip-map/scripts")]
     for c in cands:

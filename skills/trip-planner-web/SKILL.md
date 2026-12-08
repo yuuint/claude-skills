@@ -62,7 +62,7 @@ cp <skill>/assets/build.example.json 出力/tools/build.json
 - 工程表は行の class（`fx` / `td` / `ai`）と区分ラベルを Markdown の区分どおりに。時刻の昇順
 - カレンダーのラベルは 6〜8 文字に縮める。マスには `data-d="YYYY-MM-DD"` を付け、`today` は書かない（JS が付ける）
 - **重要な変更（便の時刻・台風・宿の変更・新しい期限）は `#notice` のダイアログでも知らせる。**改訂日を `data-id` に入れ、イラスト付きで前後を並べる（`references/components.md` の「お知らせダイアログ」）。無ければ `<dialog>` ごと消す
-- ヒーローのカウントダウンは `#countdown` の `data-start` に**最初の便・集合の時刻まで**書く（`2026-10-24T13:50`、日本時間）。日・時間・分・秒で毎秒動く
+- ヒーローのカウントダウンは `#countdown` の `data-start` に**最初の便・集合の時刻まで**書く（`2026-10-24T13:50`、日本時間）。日・時間・分・秒のめくり時計で毎秒動く
 - サンプルの文言（Aさん、X市、◯◯、「一言で」など）が残っていないか、最後に grep で確かめる
 
 ### 5. ビルドする
@@ -107,7 +107,7 @@ CSS を直すときは `references/design.md` の 6 章（実際に起きた不�
 | 地図が近すぎる | bbox を地方全体まで広げ、`land_fill` を付ける。飛行機の線も入れる |
 | 服装を絵で | `.wear` の人のアイコン 2 種＋持ち物 2 種 |
 | 大事な変更をすぐ気づかせたい | `#notice` のダイアログ（イラスト＋変更前後）。`data-id` を改訂日にすると全員にもう一度出る |
-| 「あと何日」を秒まで | テンプレートは既定で日・時間・分・秒のカウントダウン。`data-start` に便の時刻まで入れる |
+| 「あと何日」を秒まで | テンプレートは既定で日・時間・分・秒のカウントダウン（めくり時計で 1 桁ずつパタパタめくれる）。`data-start` に便の時刻まで入れる |
 | 印刷したい | trip-planner-pdf で A4 版を作る（Web 版には印刷用の区切りを入れない） |
 
 ## 環境
@@ -115,5 +115,13 @@ CSS を直すときは `references/design.md` の 6 章（実際に起きた不�
 | 必要なもの | 用途 |
 |---|---|
 | Python 3.8+ | build.py・route_map.py・check_layout.py（標準ライブラリのみ） |
-| trip-map スキル | route_map.py が scripts/geo.py を使う（同じリポジトリか `~/.claude/skills/trip-map`。`TRIP_MAP_SCRIPTS` で指定可） |
+| trip-map スキル | route_map.py が scripts/geo.py を使う（同じフォルダ、同じリポジトリ、`~/.claude/skills/trip-map` の順に探す。`TRIP_MAP_SCRIPTS` で指定可） |
 | Google Chrome / Chromium / Edge | check_layout.py の計測・撮影（`CHROME_PATH` で指定可） |
+
+### claude.ai のチャット（Code 以外）で使うとき
+
+`scripts/package_claude_ai.sh` で、trip-map の `geo.py` を同梱した zip を作り、claude.ai の設定の「スキル」からアップロードする。チャットの実行環境には次の制約がある。
+
+- Chrome が無いので、6 の check_layout.py は動かない。代わりに、公開したアーティファクトをスマホと PC で開いて確かめる。
+- 外部への通信が制限されていることがある。写真は、ユーザーが会話に添付したものを使う。海岸線は `--no-coast` で描く。
+- 旅行フォルダが無いので、計画書の Markdown は会話に添付してもらう。出力は作業フォルダに作り、ダウンロードできる形で渡す。
