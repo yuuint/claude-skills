@@ -1,7 +1,7 @@
 <title>{{TRIP_TITLE}}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@600;800;900&family=Noto+Sans+JP:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@600;800;900&family=Noto+Sans+JP:wght@400;700;900&family=Roboto+Mono:wght@300&display=swap">
 <style>
 /* =====================================================================
    旅のしおり Web 版テンプレート（trip-planner-web）
@@ -75,11 +75,23 @@ small{font-size:12px;color:var(--muted)}
 .hero-card .cd{display:flex;flex-direction:column;gap:5px;margin-top:4px}
 .hero-card .cd-lb{font-size:12.5px;font-weight:700}
 .hero-card .cd-lb small{font-size:11px;font-weight:400;margin-left:6px}
-.hero-card .cd-num{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.hero-card .cd-num span{display:flex;flex-direction:column;align-items:center;background:var(--foam);border:1px solid var(--line);border-radius:8px;padding:4px 2px 3px;min-width:0}
-.hero-card .cd-num b{font-family:var(--en);font-weight:800;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--navy)}
-.hero-card .cd-num span:first-child b{color:var(--coral)}
-.hero-card .cd-num small{font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:.06em}
+.hero-card .cd-num{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:2px;padding:6px 6px 3px;border-radius:9px;background:linear-gradient(#41464b,#26292c);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -2px 4px rgba(0,0,0,.35),0 2px 6px rgba(3,26,42,.25)}
+.hero-card .cd-num>span{display:flex;flex-direction:column;align-items:stretch;gap:1px;min-width:0}
+.hero-card .cd-num small{font-size:9.5px;font-weight:700;color:#b8c0c6;letter-spacing:.1em;text-align:center}
+/* めくり時計（置き時計のように、2桁で1枚の黒いカード。細い数字・斜線つきの0。上半分が倒れて、下半分が起き上がる） */
+.fl{display:block;font-family:"Roboto Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-weight:300;font-size:36px;line-height:1.36;font-variant-numeric:tabular-nums slashed-zero;font-feature-settings:"tnum" 1,"zero" 1;color:#f2f2ee;text-align:center}
+.fl .dg{--fc:#161718;position:relative;display:block;height:1.36em;perspective:320px;border-radius:4px;background:var(--fc);box-shadow:0 1px 2px rgba(0,0,0,.6)}
+.fl .dg::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:#050506;box-shadow:0 1px 0 rgba(255,255,255,.07);z-index:4}
+.fl .dg::before{content:"";position:absolute;left:-3px;right:-3px;top:50%;height:7px;margin-top:-3.5px;border-left:3px solid #7b8187;border-right:3px solid #7b8187;border-radius:1px;z-index:5} /* カードを留める左右のピン */
+.fl .h{position:absolute;left:0;right:0;height:50%;overflow:hidden;color:#f2f2ee;font-style:normal;backface-visibility:hidden}
+.fl .h em{display:block;height:200%;line-height:1.36em;text-align:center;font-style:normal;letter-spacing:.01em}
+.fl .t{top:0;border-radius:4px 4px 0 0;background:linear-gradient(#26282a,#171819)}
+.fl .b{bottom:0;border-radius:0 0 4px 4px;background:linear-gradient(#141516,#1e2022)}
+.fl .b em{transform:translateY(-50%)}
+.fl .ft{z-index:2;transform-origin:50% 100%;animation:fl-top .22s ease-in forwards}
+.fl .fb{z-index:2;transform-origin:50% 0;transform:rotateX(90deg);animation:fl-bot .22s .22s ease-out forwards}
+@keyframes fl-top{to{transform:rotateX(-90deg)}}
+@keyframes fl-bot{to{transform:rotateX(0)}}
 .hero-card .cd-msg{font-size:14px;font-weight:700}
 .hero-card .cd-msg b{font-family:var(--en);font-size:20px;color:var(--coral);margin-right:6px}
 .hero-credit{position:absolute;right:16px;bottom:10px;font-size:10px;opacity:.7}
@@ -124,6 +136,18 @@ small{font-size:12px;color:var(--muted)}
 .st.ai{background:#eef3f6;color:#6f8594;border:1px solid #d8e2e8}
 .st.uk{background:#fbf1dc;color:#8a6209}
 .st.ok{background:var(--green);color:#fff}
+/* スキップ・旧案（会話で行かないと決めたもの／使わなくなった案）。消さずに灰色・取り消し線で残す */
+.st.sk{background:#e9ecef;color:#7d8790;border:1px solid #d5dbe0}
+.sched tr.sk td{background:#f5f6f7!important;color:#9aa4ac}
+.sched tr.sk td.t,.sched tr.sk td.p b{color:#9aa4ac!important;text-decoration:line-through}
+.sched tr.sk td:first-child{box-shadow:inset 4px 0 0 #cfd6dc!important}
+.tbl tr.sk td{background:#f5f6f7;color:#9aa4ac}
+.tbl tr.sk td:first-child b,.tbl tr.sk td:first-child{text-decoration:line-through}
+.shop.sk{background:#f5f6f7;border-color:#e3e7ea}
+.shop.sk .top b{color:#8d979f;text-decoration:line-through}
+.shop.sk .score{color:#a8b0b6}
+.sched .sk-m{display:none}
+@media (max-width:620px){.sched .sk-m{display:inline-flex;margin-right:6px;text-decoration:none}} /* スマホは区分の列を隠すので、題名の前にもバッジを出す */
 .ref{font-family:var(--en);font-size:11px;font-weight:700;color:var(--coral-ink);white-space:nowrap}
 .note{background:var(--sand);border-radius:12px;padding:12px 16px;font-size:13px;border:1px solid #eadfc6}
 .note b{color:var(--coral-ink)}
@@ -356,7 +380,7 @@ details.more .in{padding:0 18px 18px;display:flex;flex-direction:column;gap:12px
   .qp svg{width:15px;height:15px}
   .hero-card{min-width:0;width:100%;padding:10px 14px}
   .hero-card .dates{font-size:26px}
-  .hero-card .cd-num b{font-size:22px}
+  .hero-card .fl{font-size:31px}
   .hero-credit{position:static;align-self:flex-end;padding:8px 16px 0;font-size:9px} /* スマホでは日程カードと重なるので下に出す */
   .sh{gap:4px}
   .sh-en{font-size:30px}
@@ -567,7 +591,7 @@ details.more .in{padding:0 18px 18px;display:flex;flex-direction:column;gap:12px
       <p class="dates"><span>6/13</span><i aria-hidden="true">▶▶</i><span>6/15</span></p>
       <div class="cd" id="countdown" role="timer" data-start="2026-06-13T09:00" data-end="2026-06-15T19:00">
         <p class="cd-lb">出発の <span data-cd="when">6/13（土）9:00</span> まで<small>X空港 ◯◯便</small></p>
-        <p class="cd-num"><span><b data-u="d">—</b><small>日</small></span><span><b data-u="h">--</b><small>時間</small></span><span><b data-u="m">--</b><small>分</small></span><span><b data-u="s">--</b><small>秒</small></span></p>
+        <p class="cd-num"><span><b class="fl" data-u="d">—</b><small>日</small></span><span><b class="fl" data-u="h">--</b><small>時間</small></span><span><b class="fl" data-u="m">--</b><small>分</small></span><span><b class="fl" data-u="s">--</b><small>秒</small></span></p>
       </div>
     </div>
   </div>
@@ -1043,14 +1067,35 @@ details.more .in{padding:0 18px 18px;display:flex;flex-direction:column;gap:12px
     if (when) when.textContent = (j.getUTCMonth() + 1) + '/' + j.getUTCDate() + '（' + '日月火水木金土'[j.getUTCDay()] + '）' + (j.getUTCHours() || j.getUTCMinutes() ? j.getUTCHours() + ':' + pad(j.getUTCMinutes()) : '');
     var u = {}, timer;
     ['d', 'h', 'm', 's'].forEach(function(k){ u[k] = cd.querySelector('[data-u="' + k + '"]'); });
+    // めくり時計：2桁で1枚のカード。値が変わったカードだけ、上半分が倒れて下半分が起き上がる（動きを減らす設定では切り替えるだけ）
+    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var face = function(v){ return '<i class="h t"><em>' + v + '</em></i><i class="h b"><em>' + v + '</em></i>'; };
+    var flip = function(dg, v){
+      var old = dg.getAttribute('data-v');
+      if (old === v) return;
+      dg.setAttribute('data-v', v);
+      clearTimeout(dg._t);
+      if (old === null || still || document.hidden) { dg.innerHTML = face(v); return; }
+      dg.innerHTML = '<i class="h t"><em>' + v + '</em></i><i class="h b"><em>' + old + '</em></i>'
+                   + '<i class="h t ft"><em>' + old + '</em></i><i class="h b fb"><em>' + v + '</em></i>';
+      dg._t = setTimeout(function(){ dg.innerHTML = face(v); }, 520);
+    };
+    var show = function(el, v){
+      v = String(v);
+      if (!el.firstElementChild || el.firstElementChild.className !== 'dg') {
+        el.innerHTML = '<i class="dg" aria-hidden="true"></i>';
+      }
+      el.setAttribute('aria-label', v);
+      flip(el.firstElementChild, v);
+    };
     var tick = function(){
       var now = Date.now(), left = start - now;
       if (left > 0) {
         var t = Math.floor(left / 1000);
-        u.d.textContent = Math.floor(t / 86400);
-        u.h.textContent = pad(Math.floor(t % 86400 / 3600));
-        u.m.textContent = pad(Math.floor(t % 3600 / 60));
-        u.s.textContent = pad(t % 60);
+        show(u.d, pad(Math.floor(t / 86400)));
+        show(u.h, pad(Math.floor(t % 86400 / 3600)));
+        show(u.m, pad(Math.floor(t % 3600 / 60)));
+        show(u.s, pad(t % 60));
         timer = setTimeout(tick, left % 1000 + 20); // 次の秒の切り替わりに合わせる
       } else if (now <= end) {
         cd.innerHTML = '<p class="cd-msg"><b>DAY' + (jday(now) - jday(start) + 1) + '</b>旅行中。いってらっしゃい</p>';
