@@ -99,6 +99,7 @@
 - スマホでは区分の列を隠し、「時刻｜予定＋その下にメモ」の 2 列に畳む（CSS が自動でやる）
 - 同じ時間帯にしか入らない 2 案は `.opts` > `.opt`（推す方に `.rec`）で並べ、`.dnote` に判断材料と判断期限を書く
 - 崩れたときの備え・前提（地震・火山など）は `details.more` に畳む
+- タブは `role="tablist"` ごとに独立して動く。工程表のほかに、宿の候補（日ごと）などにも同じ `.tabs` > `.tab` を使ってよい（パネルの id は重ならないように）
 
 ### CALENDAR
 
@@ -144,6 +145,37 @@
 - 閉じ方は「わかった」・Esc・背景のクリック。2つ目のボタンは関係するセクションへのリンク（`data-close` を付けると閉じてから移動する）
 - 本文側にも同じ変更を反映し、変えた箇所には `<b class="chg">10/16 振替で 12:50 → 12:35</b>` のように注記する。ダイアログだけに書かない
 - 伝えることが無い改訂では `<dialog>` ごと消す（ベルも出なくなる）。3〜4項目まで。多いときは大事な順に絞る
+
+### 案の切り替え（下部メニュー `#dock`）
+
+旅程が**2 つ以上の案に分かれている**とき（初日の過ごし方 A／B、行き先の素案 A〜E、パックか単品か など）に使う。案ごとのタブや表を縦に並べると、どれが今見ている案か分からなくなるので、**画面の下にいつも案のボタンを出し、選んだ案の中身だけを見せる**。案が 1 つなら使わない（テンプレートのコメントごと消す）。
+
+```html
+<nav class="dock" id="dock" aria-label="案の切り替え" data-jump="schedule" hidden>
+  <p class="dock-lb">案を切り替える（タップでその案の工程表へ）</p>
+  <div class="dock-row">
+    <button class="dk" type="button" data-plan="a" style="--pc:#0d7ea3" aria-pressed="true"><i>A</i><b>海辺の町</b><small>約5.2万円</small></button>
+    <button class="dk" type="button" data-plan="b" style="--pc:#e2664a" aria-pressed="false"><i>B</i><b>山の温泉</b><small>約4.8万円</small></button>
+  </div>
+</nav>
+<!-- 本文側：案ごとに違う要素だけに data-plan-show -->
+<button class="tab" role="tab" id="tab-d1a" aria-controls="d1a" data-plan-show="a" data-day="1">…</button>
+<button class="tab" role="tab" id="tab-d1b" aria-controls="d1b" data-plan-show="b" data-day="1">…</button>
+<div class="day" id="d1a" role="tabpanel" data-plan-show="a">…</div>
+<div class="day" id="d1b" role="tabpanel" data-plan-show="b">…</div>
+```
+
+- 置き場所は `</footer>` の後・`<script>` の前。`hidden` のまま書く（JS が動いたときだけ出す。JS が動かないときは全案が縦に並ぶ）
+- ボタン（`.dk`）は 2〜5 個。`data-plan` に案の id、`style="--pc:…"` に案の色、`<i>` に記号（A・B…）、`<b>` に**6 文字前後の短い名前**、`<small>` に比べる数字（1 人あたりの金額、PP など）。第一案は `aria-pressed="true"`
+- 案の色は、テンプレートの色から選ぶ（青 `#0d7ea3`・珊瑚 `#e2664a`・緑 `#1e8f6e`・紫 `#7a5ea8`・金 `#b8860b`）。区分の色（確定・未手配・AI提案）と同じ意味に読まれないよう、本文の区分バッジはそのまま使う
+- 本文で**案によって中身が違う要素**に `data-plan-show="a"`（複数の案で共通なら `"a b"`）を付ける。付いていない要素は全案で出る。セクションごと・表の行ごと・カードごと、どの単位でもよい
+- 工程表で案ごとに違う日は、**タブとパネルの両方**に `data-plan-show` を付け、タブに同じ `data-day="1"` を付ける。案を切り替えると、同じ日のタブに自動で移る。タブの文言は「DAY1｜6/13 A 海辺」のように案の記号を入れる
+- 本文の中で「この案だけ」を示したいときは `<span class="pl" style="--pc:#e2664a">B案</span>`
+- `data-jump` は、ボタンを押したときにスクロールする先のセクション id（既定は `schedule`）
+- 選んだ案は `localStorage['plan:<ページのパス>']` に覚え、次に開いたときもその案から出す（読めないブラウザでは第一案）
+- 下へスクロールしている間は、上のバーと下部メニューが小さくなる（`body.compact`）。上へ戻す・ページの端では元に戻る
+- ページの下に `body.has-dock` の余白が付くので、フッターが隠れない
+- **URL の `#` を書き換えない。** アーティファクトのプレビューでは `location.hash` の書き換えが止められ、スクリプトが落ちる
 
 ## 4. 共通の部品
 
