@@ -510,6 +510,30 @@ details.more .in{padding:0 18px 18px;display:flex;flex-direction:column;gap:12px
   .ntc .ill svg{width:44px;height:44px}
   .ntc b{font-size:13px}
   .ntc p{font-size:12px}
+
+/* ---------- 案の切り替え（下部メニュー #dock）：案が 2 つ以上に分かれたときだけ使う ---------- */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(255,255,255,.97);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-top:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -6px 24px rgba(15,61,92,.16);padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));transition:padding .25s ease}
+.dock-lb{margin:0 0 6px;text-align:center;font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:.04em;line-height:1.4;transition:opacity .25s,height .25s,margin .25s}
+.dock-row{display:flex;gap:6px;max-width:760px;margin:0 auto}
+.dk{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:58px;padding:6px 4px;border:1.5px solid var(--pc,var(--navy));border-radius:10px;background:#fff;color:var(--navy);font:inherit;line-height:1.25;cursor:pointer;transition:background .2s,color .2s,min-height .25s}
+.dk i{font-style:normal;font-family:var(--en);font-weight:900;font-size:12px;width:22px;height:22px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--pc,var(--navy));color:#fff}
+.dk b{font-size:12px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.dk small{font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dk[aria-pressed="true"]{background:var(--pc,var(--navy));color:#fff}
+.dk[aria-pressed="true"] i{background:#fff;color:var(--pc,var(--navy))}
+.dk[aria-pressed="true"] small{color:rgba(255,255,255,.88)}
+body.has-dock{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+/* 下へスクロールしている間は上下のバーを小さくして、本文に集中させる */
+.brand,.menu-btn,.news-btn{transition:all .25s ease}
+body.compact .brand{padding:5px 14px 5px 12px}
+body.compact .menu-btn,body.compact .news-btn{width:40px;height:40px}
+body.compact .dock{padding-top:5px;padding-bottom:calc(5px + env(safe-area-inset-bottom,0px))}
+body.compact .dock-lb{height:0;margin:0;opacity:0;overflow:hidden}
+body.compact .dk{min-height:38px;flex-direction:row;gap:6px}
+body.compact .dk small{display:none}
+@media (max-width:420px){body.compact .dock[data-n="4"] .dk b,body.compact .dock[data-n="5"] .dk b{display:none}}
+/* 本文の中で「この案だけ」を示す小さなラベル（色は style="--pc:…" で案の色に） */
+.pl{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:1px 9px;background:var(--pc,var(--navy));color:#fff;font-size:11px;font-weight:700;line-height:1.6;vertical-align:middle;white-space:nowrap}
 </style>
 
 <!--
@@ -1029,6 +1053,25 @@ details.more .in{padding:0 18px 18px;display:flex;flex-direction:column;gap:12px
   </div>
 </footer>
 
+<!-- ========== 案の切り替え（下部メニュー） ==========
+  案が 2 つ以上に分かれたときだけ使う（1 案ならこのコメントごと消す）。
+  - ボタンは .dk。data-plan に案の id、style の --pc に案の色、<i> に記号、<b> に短い名前（6 文字前後）、<small> に 1 人あたりの金額など
+  - 本文側は、案ごとに中身が違う要素に data-plan-show="a"（複数なら "a b"）を付ける。付いていない要素は全案で出る
+  - DAY タブも同じ。案ごとに違う日は、タブとパネルの両方に data-plan-show を付け、タブには同じ data-day="1" を付ける
+  - data-jump は、案を切り替えたときにスクロールする先のセクション id（既定は schedule）
+  - JS が動かないときはメニューが隠れたまま、全案が縦に並ぶ
+  ↓ 使うときは、この下の <nav> を囲んでいるコメントを外す
+-->
+<!--
+<nav class="dock" id="dock" aria-label="案の切り替え" data-jump="schedule" hidden>
+  <p class="dock-lb">案を切り替える（タップでその案の工程表へ）</p>
+  <div class="dock-row">
+    <button class="dk" type="button" data-plan="a" style="--pc:#0d7ea3" aria-pressed="true"><i>A</i><b>案Aの名前</b><small>約0.0万円</small></button>
+    <button class="dk" type="button" data-plan="b" style="--pc:#e2664a" aria-pressed="false"><i>B</i><b>案Bの名前</b><small>約0.0万円</small></button>
+  </div>
+</nav>
+-->
+
 <script>
 (function(){
   // メニュー
@@ -1039,14 +1082,21 @@ details.more .in{padding:0 18px 18px;display:flex;flex-direction:column;gap:12px
   menu.addEventListener('click', function(e){ if (e.target.closest('a')) setMenu(false); });
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !menu.hidden) setMenu(false); });
 
-  // DAY タブ（JS が動かないときは全日を縦に並べたまま）
+  // タブ（DAY タブ・宿の候補など）。role="tablist" ごとに独立して切り替える
+  // JS が動かないときは全パネルを縦に並べたまま。案の切り替えで隠れたタブは飛ばす
   var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
-  function select(t){ tabs.forEach(function(x){ var on = x === t; x.setAttribute('aria-selected', on ? 'true' : 'false'); x.tabIndex = on ? 0 : -1; document.getElementById(x.getAttribute('aria-controls')).hidden = !on; }); }
-  tabs.forEach(function(t, i){
+  function group(t){ var l = t.closest('[role="tablist"]'); return l ? Array.prototype.slice.call(l.querySelectorAll('[role="tab"]')) : [t]; }
+  function shown(t){ return group(t).filter(function(x){ return !x.hidden; }); }
+  function select(t){ group(t).forEach(function(x){ var on = x === t; x.setAttribute('aria-selected', on ? 'true' : 'false'); x.tabIndex = on ? 0 : -1; var p = document.getElementById(x.getAttribute('aria-controls')); if (p) p.hidden = !on; }); }
+  tabs.forEach(function(t){
     t.addEventListener('click', function(){ select(t); });
-    t.addEventListener('keydown', function(e){ var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) { var n = tabs[(i + d + tabs.length) % tabs.length]; select(n); n.focus(); } });
+    t.addEventListener('keydown', function(e){ var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) { var v = shown(t), i = v.indexOf(t), n = v[(i + d + v.length) % v.length]; select(n); n.focus(); } });
   });
-  if (tabs.length) select(tabs[0]);
+  Array.prototype.forEach.call(document.querySelectorAll('[role="tablist"]'), function(l){
+    var ts = Array.prototype.slice.call(l.querySelectorAll('[role="tab"]'));
+    var first = ts.filter(function(x){ return x.getAttribute('aria-selected') === 'true'; })[0] || ts[0];
+    if (first) select(first);
+  });
 
   // 日付の計算はすべて日本時間で行う（見る人の端末の時差に左右されないように）
   var JST = 9 * 3600000;
@@ -1125,6 +1175,55 @@ details.more .in{padding:0 18px 18px;display:flex;flex-direction:column;gap:12px
     nt.addEventListener('click', function(e){ if (e.target === nt) { remember(); nt.close(); } }); // 背景のクリック
     if (nb) { nb.hidden = false; nb.addEventListener('click', openNotice); }
     if (seen !== nid) openNotice(); else if (dot) dot.hidden = true;
+  }
+  // 案の切り替え（下部メニュー #dock）。#dock が無いページでは何もしない
+  var dock = document.getElementById('dock');
+  if (dock) {
+    var dks = Array.prototype.slice.call(dock.querySelectorAll('.dk[data-plan]'));
+    var pkey = 'plan:' + location.pathname;
+    var setPlan = function(id, jump){
+      dks.forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.plan === id ? 'true' : 'false'); });
+      document.body.setAttribute('data-plan', id);
+      Array.prototype.forEach.call(document.querySelectorAll('[data-plan-show]'), function(el){
+        var on = el.getAttribute('data-plan-show').split(/\s+/).indexOf(id) >= 0;
+        if (on && el.getAttribute('role') === 'tabpanel') {
+          // タブのパネルは、案が合っていても、そのタブが選ばれているときだけ出す
+          var t = document.querySelector('[aria-controls="' + el.id + '"]');
+          on = !t || t.getAttribute('aria-selected') === 'true';
+        }
+        el.hidden = !on;
+      });
+      // 選んでいたタブが隠れたら、同じタブ列の同じ data-day のタブ（無ければ最初の見えているタブ）に移る
+      tabs.filter(function(x){ return x.hidden && x.getAttribute('aria-selected') === 'true'; }).forEach(function(cur){
+        var v = shown(cur), same = v.filter(function(x){ return x.dataset.day && x.dataset.day === cur.dataset.day; })[0];
+        if (v.length) select(same || v[0]);
+      });
+      try { localStorage.setItem(pkey, id); } catch (e) {}
+      if (jump) { var to = document.getElementById(dock.dataset.jump || 'schedule'); if (to) to.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    };
+    dks.forEach(function(b){ b.addEventListener('click', function(){ setPlan(b.dataset.plan, true); }); });
+    var saved = null; try { saved = localStorage.getItem(pkey); } catch (e) {}
+    var first = dks.filter(function(b){ return b.dataset.plan === saved; })[0]
+             || dks.filter(function(b){ return b.getAttribute('aria-pressed') === 'true'; })[0] || dks[0];
+    if (first) {
+      dock.hidden = false;
+      dock.setAttribute('data-n', String(dks.length));
+      document.body.classList.add('has-dock');
+      setPlan(first.dataset.plan, false);
+    }
+    // 下へスクロール中は上下のバーを小さく。上へ戻す・ページの端では元に戻す（URL の # は書き換えない）
+    var lastY = window.scrollY || 0, busy = false;
+    window.addEventListener('scroll', function(){
+      if (busy) return; busy = true;
+      requestAnimationFrame(function(){
+        var y = window.scrollY || 0, max = document.documentElement.scrollHeight - window.innerHeight;
+        if (Math.abs(y - lastY) > 6) {
+          document.body.classList.toggle('compact', y > lastY && y > 120 && y < max - 40);
+          lastY = y;
+        }
+        busy = false;
+      });
+    }, { passive: true });
   }
 })();
 </script>
