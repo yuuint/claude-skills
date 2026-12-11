@@ -1185,7 +1185,13 @@ body.compact .dk small{display:none}
       dks.forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.plan === id ? 'true' : 'false'); });
       document.body.setAttribute('data-plan', id);
       Array.prototype.forEach.call(document.querySelectorAll('[data-plan-show]'), function(el){
-        el.hidden = el.getAttribute('data-plan-show').split(/\s+/).indexOf(id) < 0;
+        var on = el.getAttribute('data-plan-show').split(/\s+/).indexOf(id) >= 0;
+        if (on && el.getAttribute('role') === 'tabpanel') {
+          // タブのパネルは、案が合っていても、そのタブが選ばれているときだけ出す
+          var t = document.querySelector('[aria-controls="' + el.id + '"]');
+          on = !t || t.getAttribute('aria-selected') === 'true';
+        }
+        el.hidden = !on;
       });
       // 選んでいたタブが隠れたら、同じタブ列の同じ data-day のタブ（無ければ最初の見えているタブ）に移る
       tabs.filter(function(x){ return x.hidden && x.getAttribute('aria-selected') === 'true'; }).forEach(function(cur){
